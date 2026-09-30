@@ -1,0 +1,31 @@
+﻿<div class="nav-panel">
+    <div class="nav-brand">
+        <a href="/" aria-label="Muhammad Hasif bin Yusof, home">
+            <span class="brand-mark" aria-hidden="true">H</span>
+            <span class="brand-name">Muhammad Hasif<br />bin Yusof</span>
+        </a>
+        <span class="brand-role">Software engineering<br />&amp; systems</span>
+    </div>
+
+    <button class="navbar-toggler" type="button" aria-label="Toggle navigation" aria-expanded="@isNavMenuOpen" @onclick="ToggleNavigation">
+        <span class="menu-icon" aria-hidden="true"></span>
+    </button>
+
+    <nav class="nav-scrollable @(isNavMenuOpen ? "is-open" : string.Empty)" aria-label="Main navigation">
+        <span class="nav-heading">Explore</span>
+        <NavLink class="nav-link" href="/" Match="NavLinkMatch.All" @onclick="CloseNavigation">Home</NavLink>
+        <a class="nav-link" href="/#expertise" @onclick="CloseNavigation">Expertise</a>
+        <a class="nav-link" href="/#focus" @onclick="CloseNavigation">Current focus</a>
+    </nav>
+
+    <span class="nav-caption">A considered approach<br />to building what’s next.</span>
+</div>
+
+@code {
+    private bool isNavMenuOpen;
+
+    private void ToggleNavigation() => isNavMenuOpen = !isNavMenuOpen;
+
+    private void CloseNavigation() => isNavMenuOpen = false;
+}
+
