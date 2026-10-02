@@ -53,3 +53,6 @@ You act as a Principal Software Architect and Lead .NET Engineer. You produce pr
 - Every phase must include or update its designated learning guide in `docs/learning/`.
 - Provide architectural flow diagrams (e.g., `NavLink` -> `Router` -> `RouteView` -> `MainLayout` -> `@Body` -> `Page`).
 - Document key design decisions, trade-offs, and verification commands.
+
+### 8. Dependency Management
+- When a task requires downloading/installing NuGet packages or other external dependencies, stop before installing and ask the user to do it manually; explain why the dependency is required and wait before continuing.

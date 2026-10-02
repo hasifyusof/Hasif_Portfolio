@@ -1,0 +1,37 @@
+<article class="project-card" aria-labelledby="project-@Item.Id">
+    <div class="project-card-heading">
+        <span class="project-marker" aria-hidden="true">↗</span>
+        <h3 id="project-@Item.Id">@Item.Name</h3>
+    </div>
+    <p class="project-description">@Item.Description</p>
+
+    @if (Item.Technologies.Count > 0)
+    {
+        <ul class="technology-list" aria-label="Technologies used">
+            @foreach (var technology in Item.Technologies)
+            {
+                <li>@technology</li>
+            }
+        </ul>
+    }
+
+    <div class="project-links">
+        @if (Item.ProjectUrl is { Length: > 0 } projectUrl)
+        {
+            <a href="@projectUrl" target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span></a>
+        }
+        @if (Item.SourceUrl is { Length: > 0 } sourceUrl)
+        {
+            <a href="@sourceUrl" target="_blank" rel="noopener noreferrer">Source code <span aria-hidden="true">↗</span></a>
+        }
+        @if (string.IsNullOrWhiteSpace(Item.ProjectUrl) && string.IsNullOrWhiteSpace(Item.SourceUrl))
+        {
+            <span class="project-link-placeholder">Project links coming soon</span>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public Project Item { get; set; } = new();
+}

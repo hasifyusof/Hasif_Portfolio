@@ -1,0 +1,26 @@
+[
+  {
+    "Id": "portfolio-platform",
+    "Name": "Portfolio Platform",
+    "Description": "A responsive portfolio experience built with Blazor Server and organized around clear architectural boundaries.",
+    "Technologies": [".NET 10", "Blazor Server", "C#", "CSS"],
+    "ProjectUrl": null,
+    "SourceUrl": null
+  },
+  {
+    "Id": "cloud-operations-toolkit",
+    "Name": "Cloud Operations Toolkit",
+    "Description": "A collection of automation concepts for improving visibility, repeatability, and reliability in cloud operations.",
+    "Technologies": ["Cloud", "Automation", "Systems Engineering"],
+    "ProjectUrl": null,
+    "SourceUrl": null
+  },
+  {
+    "Id": "service-health-dashboard",
+    "Name": "Service Health Dashboard",
+    "Description": "A service-health concept focused on presenting operational signals in a clear, actionable interface.",
+    "Technologies": [".NET", "Observability", "Web UI"],
+    "ProjectUrl": null,
+    "SourceUrl": null
+  }
+]

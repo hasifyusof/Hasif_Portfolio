@@ -1,10 +1,13 @@
 using Hasif_Portfolio.Components;
+using Portfolio.Core.Services;
+using Portfolio.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddSingleton<IProjectService, JsonProjectService>();
 
 var app = builder.Build();
 

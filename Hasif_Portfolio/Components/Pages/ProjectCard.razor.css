@@ -1,0 +1,82 @@
+.project-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 275px;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border: 1px solid #dce3dd;
+    background: #fff;
+}
+
+.project-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.project-card h3 {
+    margin: 0;
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+}
+
+.project-marker {
+    color: #bd613f;
+    font-size: 1.25rem;
+}
+
+.project-description {
+    margin: 1rem 0 1.5rem;
+    color: #64736d;
+    font-size: 0.92rem;
+    line-height: 1.75;
+}
+
+.technology-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.technology-list li {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid #dce3dd;
+    color: #465850;
+    font-size: 0.72rem;
+}
+
+.project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid #edf0ed;
+    font-size: 0.8rem;
+    font-weight: 650;
+}
+
+.project-links a {
+    color: #bd613f;
+    text-decoration: none;
+}
+
+.project-links a:hover,
+.project-links a:focus-visible {
+    color: #182824;
+    text-decoration: underline;
+}
+
+.project-links a:focus-visible {
+    outline: 2px solid #bd613f;
+    outline-offset: 3px;
+}
+
+.project-link-placeholder {
+    color: #64736d;
+    font-weight: 400;
+}

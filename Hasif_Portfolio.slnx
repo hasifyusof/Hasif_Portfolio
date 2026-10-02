@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="Hasif_Portfolio/Hasif_Portfolio.csproj" />
+  <Project Path="Portfolio.Core/Portfolio.Core.csproj" />
+  <Project Path="Portfolio.Infrastructure/Portfolio.Infrastructure.csproj" />
+  <Project Path="Test/Portfolio.Tests/Portfolio.Tests.csproj" Id="3ca32158-3ba2-490b-9497-d59ad39bf01b" />
 </Solution>
