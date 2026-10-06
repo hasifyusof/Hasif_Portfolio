@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "designing-for-resilience",
+    "title": "Designing for resilience",
+    "summary": "A few practical principles for building software that behaves predictably when dependencies fail.",
+    "publishedOn": "2025-11-12"
+  },
+  {
+    "slug": "safe-markdown-rendering",
+    "title": "Safe Markdown rendering in a Blazor application",
+    "summary": "How a Markdown pipeline can preserve readable content without trusting rendered HTML.",
+    "publishedOn": "2025-10-08"
+  }
+]

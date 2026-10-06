@@ -1,0 +1,87 @@
+@page "/blog"
+@implements IAsyncDisposable
+@inject IBlogService BlogService
+@inject ILogger<Blog> Logger
+
+<PageTitle>Blog | Muhammad Hasif bin Yusof</PageTitle>
+
+<div class="blog-page">
+    <section class="blog-intro" aria-labelledby="blog-title">
+        <p class="eyebrow">Notes on building</p>
+        <h1 id="blog-title">Ideas, systems,<br /><span>and the work between.</span></h1>
+        <p class="blog-description">
+            Practical notes on software engineering, cloud operations, and building dependable systems.
+        </p>
+    </section>
+
+    <section class="blog-content" aria-labelledby="blog-list-title" aria-live="polite">
+        <div class="blog-section-heading">
+            <h2 id="blog-list-title">Latest writing</h2>
+            @if (!_isLoading && !_loadFailed)
+            {
+                <span>@_posts.Count posts</span>
+            }
+        </div>
+
+        @if (_isLoading)
+        {
+            <p class="blog-message">Loading articles…</p>
+        }
+        else if (_loadFailed)
+        {
+            <p class="blog-message" role="alert">Articles are temporarily unavailable. Please try again later.</p>
+        }
+        else if (_posts.Count == 0)
+        {
+            <p class="blog-message">There are no articles to display yet.</p>
+        }
+        else
+        {
+            <div class="blog-list">
+                @foreach (var post in _posts)
+                {
+                    <article class="blog-card" @key="post.Slug">
+                        <p class="blog-date"><time datetime="@post.PublishedOn.ToString("yyyy-MM-dd")">@post.PublishedOn.ToString("MMMM d, yyyy")</time></p>
+                        <h3><NavLink href="@($"/blog/{post.Slug}")">@post.Title</NavLink></h3>
+                        <p class="blog-summary">@post.Summary</p>
+                        <NavLink class="blog-read-link" href="@($"/blog/{post.Slug}")" aria-label="@($"Read {post.Title}")">Read article <span aria-hidden="true">→</span></NavLink>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private readonly CancellationTokenSource _loadCancellation = new();
+    private IReadOnlyList<BlogPostSummary> _posts = Array.Empty<BlogPostSummary>();
+    private bool _isLoading = true;
+    private bool _loadFailed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _posts = await BlogService.GetAllAsync(_loadCancellation.Token);
+        }
+        catch (OperationCanceledException) when (_loadCancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Unable to load blog posts.");
+            _loadFailed = true;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _loadCancellation.Cancel();
+        _loadCancellation.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

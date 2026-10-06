@@ -7,6 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddSingleton<MarkdownHtmlRenderer>();
+builder.Services.AddSingleton<IBlogService, MarkdownBlogService>();
 builder.Services.AddSingleton<IProjectService, JsonProjectService>();
 
 var app = builder.Build();

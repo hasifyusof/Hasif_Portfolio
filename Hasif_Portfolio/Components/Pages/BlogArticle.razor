@@ -1,0 +1,85 @@
+@page "/blog/{Slug:regex(^[a-z0-9-]+$)}"
+@implements IAsyncDisposable
+@inject IBlogService BlogService
+@inject ILogger<BlogArticle> Logger
+
+<PageTitle>@(_post is null ? "Article | Muhammad Hasif bin Yusof" : $"{_post.Title} | Muhammad Hasif bin Yusof")</PageTitle>
+
+<div class="blog-article-page">
+    @if (_isLoading)
+    {
+        <p class="blog-article-message">Loading article…</p>
+    }
+    else if (_loadFailed)
+    {
+        <p class="blog-article-message" role="alert">This article is temporarily unavailable. Please try again later.</p>
+    }
+    else if (_post is null)
+    {
+        <section class="blog-article-message" aria-labelledby="not-found-title">
+            <h1 id="not-found-title">Article not found</h1>
+            <p>The article may have moved or no longer exists.</p>
+            <NavLink href="/blog">Return to all articles</NavLink>
+        </section>
+    }
+    else
+    {
+        <article class="blog-article">
+            <header class="blog-article-header">
+                <NavLink class="blog-back-link" href="/blog">← All articles</NavLink>
+                <p class="blog-article-date"><time datetime="@_post.PublishedOn.ToString("yyyy-MM-dd")">@_post.PublishedOn.ToString("MMMM d, yyyy")</time></p>
+                <h1>@_post.Title</h1>
+                <p class="blog-article-summary">@_post.Summary</p>
+            </header>
+            <div class="blog-article-content">@((MarkupString)_post.SanitizedHtml)</div>
+        </article>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Slug { get; set; } = string.Empty;
+
+    private CancellationTokenSource? _loadCancellation;
+    private BlogPost? _post;
+    private bool _isLoading = true;
+    private bool _loadFailed;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loadCancellation?.Cancel();
+        _loadCancellation?.Dispose();
+        var loadCancellation = new CancellationTokenSource();
+        _loadCancellation = loadCancellation;
+        _post = null;
+        _loadFailed = false;
+        _isLoading = true;
+
+        try
+        {
+            _post = await BlogService.GetBySlugAsync(Slug, loadCancellation.Token);
+        }
+        catch (OperationCanceledException) when (loadCancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Unable to load blog post {Slug}.", Slug);
+            _loadFailed = true;
+        }
+        finally
+        {
+            if (!loadCancellation.IsCancellationRequested)
+            {
+                _isLoading = false;
+            }
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _loadCancellation?.Cancel();
+        _loadCancellation?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}
