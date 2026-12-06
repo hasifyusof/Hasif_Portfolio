@@ -8,6 +8,8 @@ public sealed record Project
 
     public string Description { get; init; } = string.Empty;
 
+    public string Status { get; init; } = string.Empty;
+
     public IReadOnlyList<string> Technologies { get; init; } = Array.Empty<string>();
 
     public string? ProjectUrl { get; init; }

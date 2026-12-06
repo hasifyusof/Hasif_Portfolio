@@ -226,6 +226,152 @@
     text-decoration: none;
 }
 
+.experience,
+.skills,
+.education,
+.certifications {
+    padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 8vw, 7.5rem);
+}
+
+.experience,
+.education {
+    background: #fff;
+}
+
+.role-card {
+    max-width: 980px;
+    margin-top: 2.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--home-line);
+}
+
+.role-card + .role-card {
+    margin-top: 1.25rem;
+}
+
+.role-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.role-company,
+.education-level {
+    margin: 0 0 0.35rem;
+    color: var(--home-accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.role-heading h3,
+.education-grid h3 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.role-period {
+    flex: 0 0 auto;
+    margin: 0;
+    color: var(--home-muted);
+    font-size: 0.82rem;
+}
+
+.role-summary {
+    margin: 1.25rem 0 0;
+    color: var(--home-ink);
+}
+
+.impact-list {
+    display: grid;
+    gap: 0.8rem;
+    margin: 1.25rem 0 0;
+    padding-left: 1.15rem;
+    color: var(--home-muted);
+    line-height: 1.7;
+}
+
+.role-card-compact > p:last-child {
+    margin: 0.8rem 0 0;
+    color: var(--home-muted);
+    line-height: 1.7;
+}
+
+.skills {
+    background: #f1f3ed;
+}
+
+.skill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+}
+
+.skill-group {
+    padding: 1.5rem;
+    border: 1px solid var(--home-line);
+    background: #fff;
+}
+
+.skill-group h3 {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+}
+
+.skill-group ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.skill-group li {
+    padding: 0.38rem 0.65rem;
+    border: 1px solid var(--home-line);
+    color: var(--home-muted);
+    font-size: 0.78rem;
+}
+
+.education-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+}
+
+.education-grid article {
+    padding: 1.5rem;
+    border-top: 2px solid var(--home-accent);
+    background: #f1f3ed;
+}
+
+.education-grid article p {
+    margin: 0.55rem 0 0;
+    color: var(--home-muted);
+}
+
+.certifications {
+    background: #e7ede7;
+}
+
+.certifications > p {
+    max-width: 720px;
+    margin: 1.5rem 0 0.4rem;
+    color: var(--home-muted);
+    line-height: 1.8;
+}
+
+.contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
 @media (max-width: 800px) {
     .hero-mark {
         right: 1.5rem;
@@ -233,7 +379,9 @@
         opacity: 0.55;
     }
 
-    .value-grid {
+    .value-grid,
+    .skill-grid,
+    .education-grid {
         grid-template-columns: 1fr;
     }
 
@@ -253,6 +401,16 @@
         font-size: clamp(2.9rem, 14vw, 4.2rem);
     }
 
+    .role-heading {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .contact-links {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
     .hero-mark {
         right: 1rem;
         bottom: 2rem;
@@ -260,6 +418,10 @@
     }
 
     .overview,
+    .experience,
+    .skills,
+    .education,
+    .certifications,
     .closing {
         padding-right: 1.25rem;
         padding-left: 1.25rem;

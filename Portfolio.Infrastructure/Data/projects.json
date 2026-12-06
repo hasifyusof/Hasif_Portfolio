@@ -1,26 +1,20 @@
 [
   {
-    "Id": "portfolio-platform",
-    "Name": "Portfolio Platform",
-    "Description": "A responsive portfolio experience built with Blazor Server and organized around clear architectural boundaries.",
-    "Technologies": [".NET 10", "Blazor Server", "C#", "CSS"],
+    "Id": "personalized-job-assistant",
+    "Name": "Personalized Job Assistant",
+    "Status": "Completed",
+    "Description": "A full-stack career assistance system for Computer Science students that analyses resumes, identifies skill gaps, and recommends relevant job opportunities and learning resources.",
+    "Technologies": ["React", "Python", "Django REST Framework", "BERT", "NER", "TF-IDF", "Cosine Similarity", "Scikit-learn", "Axios"],
     "ProjectUrl": null,
     "SourceUrl": null
   },
   {
-    "Id": "cloud-operations-toolkit",
-    "Name": "Cloud Operations Toolkit",
-    "Description": "A collection of automation concepts for improving visibility, repeatability, and reliability in cloud operations.",
-    "Technologies": ["Cloud", "Automation", "Systems Engineering"],
+    "Id": "personal-developer-dashboard",
+    "Name": "Personal Developer Dashboard",
+    "Status": "In Development",
+    "Description": "A full-stack personal dashboard built with Blazor, ASP.NET technologies, Entity Framework Core, and SQL Server to manage and showcase professional information, skills, projects, and certifications.",
+    "Technologies": ["C#", "Blazor", "ASP.NET", "Entity Framework Core", "Microsoft SQL Server", "REST APIs", "CSS"],
     "ProjectUrl": null,
-    "SourceUrl": null
-  },
-  {
-    "Id": "service-health-dashboard",
-    "Name": "Service Health Dashboard",
-    "Description": "A service-health concept focused on presenting operational signals in a clear, actionable interface.",
-    "Technologies": [".NET", "Observability", "Web UI"],
-    "ProjectUrl": null,
-    "SourceUrl": null
+    "SourceUrl": "https://github.com/hasifyusof/Hasif_Portfolio"
   }
 ]

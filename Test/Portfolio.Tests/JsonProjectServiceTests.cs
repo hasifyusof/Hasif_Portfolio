@@ -13,19 +13,20 @@ public sealed class JsonProjectServiceTests
     {
         var projects = await _service.GetAllAsync();
 
-        Assert.AreEqual(3, projects.Count);
-        Assert.AreEqual("portfolio-platform", projects[0].Id);
-        Assert.AreEqual("Portfolio Platform", projects[0].Name);
-        Assert.IsTrue(projects[0].Technologies.Contains("Blazor Server"));
+        Assert.AreEqual(2, projects.Count);
+        Assert.AreEqual("personalized-job-assistant", projects[0].Id);
+        Assert.AreEqual("Personalized Job Assistant", projects[0].Name);
+        Assert.AreEqual("Completed", projects[0].Status);
+        Assert.IsTrue(projects[0].Technologies.Contains("React"));
     }
 
     [TestMethod]
     public async Task GetByIdAsync_MatchesIdentifierWithoutCaseSensitivity()
     {
-        var project = await _service.GetByIdAsync("PORTFOLIO-PLATFORM");
+        var project = await _service.GetByIdAsync("PERSONALIZED-JOB-ASSISTANT");
 
         Assert.IsNotNull(project);
-        Assert.AreEqual("portfolio-platform", project.Id);
+        Assert.AreEqual("personalized-job-assistant", project.Id);
     }
 
     [TestMethod]

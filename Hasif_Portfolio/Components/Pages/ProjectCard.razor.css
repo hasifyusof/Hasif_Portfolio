@@ -8,10 +8,25 @@
 }
 
 .project-card-heading {
+
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
+}
+
+.project-status {
+    display: inline-block;
+    margin-bottom: 0.65rem;
+    color: #52735c;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.project-status.is-development {
+    color: #bd613f;
 }
 
 .project-card h3 {

@@ -1,7 +1,10 @@
 <article class="project-card" aria-labelledby="project-@Item.Id">
     <div class="project-card-heading">
+        <div>
+            <span class="project-status @(Item.Status == "In Development" ? "is-development" : string.Empty)">@Item.Status</span>
+            <h3 id="project-@Item.Id">@Item.Name</h3>
+        </div>
         <span class="project-marker" aria-hidden="true">↗</span>
-        <h3 id="project-@Item.Id">@Item.Name</h3>
     </div>
     <p class="project-description">@Item.Description</p>
 
@@ -26,7 +29,7 @@
         }
         @if (string.IsNullOrWhiteSpace(Item.ProjectUrl) && string.IsNullOrWhiteSpace(Item.SourceUrl))
         {
-            <span class="project-link-placeholder">Project links coming soon</span>
+            <span class="project-link-placeholder">TODO: add a verified repository or demo link</span>
         }
     </div>
 </article>
