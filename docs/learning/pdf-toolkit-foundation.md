@@ -2,25 +2,22 @@
 
 ## Architecture
 
-The existing `Hasif_Portfolio` Blazor Server app remains the only frontend. PDF-specific code is organized under the shared Portfolio layers:
+The `Hasif_Portfolio` Blazor Server app hosts both the website and PDF API on HTTPS port 7255. `PdfToolkit.Api` provides reusable endpoint and service-registration extensions; its separate host remains available for standalone operation but is not needed when running the portfolio app.
 
 ```text
-Hasif_Portfolio (Blazor Server UI)
-	   │  Projects page navigation link to /pdf-toolkit
-	   ▼
-Components/Pages/PdfToolkit.razor
-
-PdfToolkit.Api
-	   │
-	   ├── Portfolio.Application/PdfToolkit
-	   │      Commands, service contracts, processor/store interfaces, options
-	   ├── Portfolio.Domain/PdfToolkit
-	   │      PDF document/page models and operation exceptions
-	   └── Portfolio.Infrastructure/PdfToolkit
-			  In-memory document store
+Browser
+  -> Hasif_Portfolio on https://localhost:7255
+	   ├── Blazor page: Components/Pages/PdfToolkit.razor
+	   └── PDF endpoints: /api/pdf/*
+			├── Portfolio.Application/PdfToolkit
+			│    Commands, service contracts, processor/store interfaces, options
+			├── Portfolio.Domain/PdfToolkit
+			│    PDF document/page models and operation exceptions
+			└── Portfolio.Infrastructure/PdfToolkit
+				 In-memory document store and PDF processors
 ```
 
-The `Portfolio.Domain` project has no project dependencies. `Portfolio.Application` references Domain, `Portfolio.Infrastructure` implements Application contracts, and `PdfToolkit.Api` hosts the backend. The existing portfolio pages and navigation remain in the Blazor app.
+The `Portfolio.Domain` project has no project dependencies. `Portfolio.Application` references Domain, and `Portfolio.Infrastructure` implements Application contracts. The Blazor host registers the PDF backend services and maps its routes alongside the existing portfolio pages. The typed server-side HTTP client calls the same host at `https://localhost:7255/`; it does not require a separate listener on port 5050.
 
 ## Navigation and page flow
 
@@ -40,9 +37,9 @@ The PDF Toolkit link is available from the Projects page navigation and routes t
 
 ## Processing flow
 
-The Blazor Server component calls the separate `PdfToolkit.Api` through a typed `HttpClient`. The API validates uploads, processes small operations inline, and queues operations above the configured size threshold for its hosted worker. `PdfSharpDocumentProcessor` implements merge, split, compression, and page organization; `PdfPigTextExtractor` extracts text. Files and jobs remain in process memory until removal or configured expiration. API errors use Problem Details responses.
+The Blazor Server component calls the PDF endpoints through a typed `HttpClient` targeting the same host and port. The host validates uploads, processes small operations inline, and queues operations above the configured size threshold for its hosted worker. `PdfSharpDocumentProcessor` implements merge, split, compression, and page organization; `PdfPigTextExtractor` extracts text. Files and jobs remain in process memory until removal or configured expiration. API errors use Problem Details responses.
 
-The API exposes `/health`, document upload/content/text/delete endpoints, merge/split/compress/organize endpoints, and job status endpoints. PDF.js renders previews in the existing browser UI; it is not a second frontend application. The Blazor build copies PDF.js modules from `node_modules` into `wwwroot/lib/pdfjs` before static-asset discovery so the development and published asset manifests resolve the same files.
+The host exposes `/health`, document upload/content/text/delete endpoints, merge/split/compress/organize endpoints, and job status endpoints under `/api/pdf`. PDF.js renders previews in the existing browser UI; it is not a second frontend application. The Blazor build copies PDF.js modules from `node_modules` into `wwwroot/lib/pdfjs` before static-asset discovery so the development and published asset manifests resolve the same files.
 
 ## Verified library versions and licenses
 
@@ -64,5 +61,6 @@ From the repository root:
 dotnet build Hasif_Portfolio.slnx
 dotnet test Test/Portfolio.Tests/Portfolio.Tests.csproj
 dotnet run --project Hasif_Portfolio/Hasif_Portfolio.csproj
-dotnet run --project PdfToolkit.Api/PdfToolkit.Api.csproj
 ```
+
+The portfolio launch profile binds only to `https://localhost:7255`. In Visual Studio, set `Hasif_Portfolio` as the startup project and do not launch `PdfToolkit.Api` separately. The PDF API endpoints are hosted by the portfolio app.

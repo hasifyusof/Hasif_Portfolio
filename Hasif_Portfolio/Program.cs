@@ -1,5 +1,6 @@
 using Hasif_Portfolio.Components;
 using Hasif_Portfolio.Services;
+using PdfToolkit.Api;
 using Portfolio.Domain.Services;
 using Portfolio.Infrastructure.Services;
 
@@ -11,6 +12,8 @@ if (!Uri.TryCreate(pdfToolkitClientOptions.BaseAddress, UriKind.Absolute, out va
 {
     throw new InvalidOperationException("The configured PDF Toolkit API base address must be an absolute URI.");
 }
+
+builder.AddPdfToolkitApi();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -31,12 +34,19 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+else
+{
+    app.UseExceptionHandler();
+}
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api/pdf"),
+    branch => branch.UseStatusCodePagesWithReExecute("/not-found"));
 app.UseHttpsRedirection();
 
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+app.MapPdfToolkitEndpoints();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
