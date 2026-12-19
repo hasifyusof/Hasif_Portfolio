@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:5050
+
+### Upload a PDF
+POST {{baseUrl}}/api/pdf/documents
+Content-Type: multipart/form-data; boundary=PdfUploadBoundary
+
+--PdfUploadBoundary
+Content-Disposition: form-data; name="file"; filename="sample.pdf"
+Content-Type: application/pdf
+
+< ./sample.pdf
+--PdfUploadBoundary--
+
+### List document metadata by ID
+GET {{baseUrl}}/api/pdf/documents/{{documentId}}
+
+### Preview a PDF inline
+GET {{baseUrl}}/api/pdf/documents/{{documentId}}/content
+
+### Extract PDF text
+GET {{baseUrl}}/api/pdf/documents/{{documentId}}/text
+
+### Delete a PDF
+DELETE {{baseUrl}}/api/pdf/documents/{{documentId}}
+
+### Submit a merge operation
+POST {{baseUrl}}/api/pdf/operations/merge
+Content-Type: application/json
+
+{
+  "sourceDocumentIds": ["{{firstDocumentId}}", "{{secondDocumentId}}"],
+  "outputFileName": "merged.pdf"
+}
+
+### Submit a split operation (one PDF for each group)
+POST {{baseUrl}}/api/pdf/operations/split
+Content-Type: application/json
+
+{
+  "sourceDocumentId": "{{documentId}}",
+  "pageGroups": [[1], [2]]
+}
+
+### Submit a compress operation
+POST {{baseUrl}}/api/pdf/operations/compress
+Content-Type: application/json
+
+{
+  "sourceDocumentId": "{{documentId}}",
+  "outputFileName": "compressed.pdf"
+}
+
+### Submit a page organization operation (page 2 followed by rotated page 1)
+POST {{baseUrl}}/api/pdf/operations/organize
+Content-Type: application/json
+
+{
+  "sourceDocumentId": "{{documentId}}",
+  "pages": [{ "number": 2, "rotationDegrees": 0 }, { "number": 1, "rotationDegrees": 90 }],
+  "outputFileName": "organized.pdf"
+}
+
+### Check a background operation
+GET {{baseUrl}}/api/pdf/jobs/{{jobId}}

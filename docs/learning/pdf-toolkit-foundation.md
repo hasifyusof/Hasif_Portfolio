@@ -1,0 +1,68 @@
+# PDF Toolkit Foundation
+
+## Architecture
+
+The existing `Hasif_Portfolio` Blazor Server app remains the only frontend. PDF-specific code is organized under the shared Portfolio layers:
+
+```text
+Hasif_Portfolio (Blazor Server UI)
+	   │  Projects page navigation link to /pdf-toolkit
+	   ▼
+Components/Pages/PdfToolkit.razor
+
+PdfToolkit.Api
+	   │
+	   ├── Portfolio.Application/PdfToolkit
+	   │      Commands, service contracts, processor/store interfaces, options
+	   ├── Portfolio.Domain/PdfToolkit
+	   │      PDF document/page models and operation exceptions
+	   └── Portfolio.Infrastructure/PdfToolkit
+			  In-memory document store
+```
+
+The `Portfolio.Domain` project has no project dependencies. `Portfolio.Application` references Domain, `Portfolio.Infrastructure` implements Application contracts, and `PdfToolkit.Api` hosts the backend. The existing portfolio pages and navigation remain in the Blazor app.
+
+## Navigation and page flow
+
+```text
+Projects page navigation link
+	   -> App.razor enables InteractiveServer for Routes and HeadOutlet
+	   -> Blazor Router in Components/Routes.razor
+	   -> route /pdf-toolkit resolves to PdfToolkit.razor
+	   -> MainLayout renders the page in @Body
+```
+
+The PDF Toolkit link is available from the Projects page navigation and routes to the dedicated page; it does not create another frontend application. The app-level Interactive Server render mode is required for file-input events, preview controls, and PDF operations to run. The Blazor page uploads PDFs, previews them with PDF.js, supports merge/split/compress/organize operations, and lets users download or delete outputs. The editor supports reordering, rotating, and removing pages; extraction is available through split page groups.
+
+## In-memory retention
+
+`PdfToolkitOptions` configures the maximum upload size, aggregate in-memory storage capacity, maximum files per operation, in-memory retention, and background-processing threshold. The initial limits are 25 MB per file and 250 MB of retained PDF bytes. `InMemoryPdfStore` copies document bytes on write and read, enforces both storage limits, assigns an expiry time, and uses a disposable timer to remove expired documents. The operation-job store also removes expired job metadata. The API reads these values from its `PdfToolkit` configuration section.
+
+## Processing flow
+
+The Blazor Server component calls the separate `PdfToolkit.Api` through a typed `HttpClient`. The API validates uploads, processes small operations inline, and queues operations above the configured size threshold for its hosted worker. `PdfSharpDocumentProcessor` implements merge, split, compression, and page organization; `PdfPigTextExtractor` extracts text. Files and jobs remain in process memory until removal or configured expiration. API errors use Problem Details responses.
+
+The API exposes `/health`, document upload/content/text/delete endpoints, merge/split/compress/organize endpoints, and job status endpoints. PDF.js renders previews in the existing browser UI; it is not a second frontend application. The Blazor build copies PDF.js modules from `node_modules` into `wwwroot/lib/pdfjs` before static-asset discovery so the development and published asset manifests resolve the same files.
+
+## Verified library versions and licenses
+
+Versions checked against NuGet and upstream release metadata on 2026-12-13:
+
+| Library | Recommended version | License | Compatibility and notes |
+| --- | --- | --- | --- |
+| PDFsharp | 6.2.4 | MIT | NuGet package supports `net10.0`; prefer this stable release over 7.0.0-preview-2, which is AGPL-3.0-only and dual licensing terms apply. |
+| PdfPig | 0.1.16 | Apache-2.0 | Stable NuGet release; NuGet reports .NET 10 compatibility via its supported target frameworks. Before 1.0, minor releases may change public APIs. |
+| PDF.js (`pdfjs-dist`) | 6.5.438 | Apache-2.0 | Current upstream stable release for browser-side previews. |
+
+References: [PDFsharp 6.2.4](https://www.nuget.org/packages/PDFsharp/6.2.4), [PDFsharp license](https://github.com/empira/PDFsharp/blob/master/LICENSE), [PdfPig package](https://www.nuget.org/packages/PdfPig/0.1.16), [PdfPig license](https://github.com/UglyToad/PdfPig/blob/master/LICENSE), [PDF.js release](https://github.com/mozilla/pdf.js/releases/tag/v6.5.438), [PDF.js license](https://github.com/mozilla/pdf.js/blob/master/LICENSE).
+
+## Verification
+
+From the repository root:
+
+```powershell
+dotnet build Hasif_Portfolio.slnx
+dotnet test Test/Portfolio.Tests/Portfolio.Tests.csproj
+dotnet run --project Hasif_Portfolio/Hasif_Portfolio.csproj
+dotnet run --project PdfToolkit.Api/PdfToolkit.Api.csproj
+```

@@ -1,4 +1,4 @@
-namespace Portfolio.Core.Models;
+namespace Portfolio.Domain.Models;
 
 public record BlogPostSummary
 {

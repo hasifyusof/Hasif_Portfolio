@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -8,8 +8,23 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Portfolio.Core\Portfolio.Core.csproj" />
+    <ProjectReference Include="..\Portfolio.Domain\Portfolio.Domain.csproj" />
     <ProjectReference Include="..\Portfolio.Infrastructure\Portfolio.Infrastructure.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="wwwroot\lib\pdfjs\pdf.mjs" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Update="wwwroot\lib\pdfjs\pdf.worker.min.mjs" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <PdfJsAsset Include="$(MSBuildProjectDirectory)\node_modules\pdfjs-dist\build\pdf.mjs" />
+    <PdfJsAsset Include="$(MSBuildProjectDirectory)\node_modules\pdfjs-dist\build\pdf.worker.min.mjs" />
+  </ItemGroup>
+
+  <Target Name="CopyPdfJsAssetsToWebRoot" BeforeTargets="PrepareForBuild;ResolveStaticWebAssetsInputs">
+    <MakeDir Directories="$(MSBuildProjectDirectory)\wwwroot\lib\pdfjs" />
+    <Copy
+      SourceFiles="@(PdfJsAsset)"
+      DestinationFiles="@(PdfJsAsset->'$(MSBuildProjectDirectory)\wwwroot\lib\pdfjs\%(Filename)%(Extension)')"
+      SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

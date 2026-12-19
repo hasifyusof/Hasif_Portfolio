@@ -21,7 +21,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Portfolio.Core\Portfolio.Core.csproj" />
+    <ProjectReference Include="..\..\Portfolio.Application\Portfolio.Application.csproj" />
+    <ProjectReference Include="..\..\Portfolio.Domain\Portfolio.Domain.csproj" />
     <ProjectReference Include="..\..\Portfolio.Infrastructure\Portfolio.Infrastructure.csproj" />
   </ItemGroup>
 

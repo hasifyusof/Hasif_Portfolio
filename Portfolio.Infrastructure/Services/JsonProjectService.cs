@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
-using Portfolio.Core.Models;
-using Portfolio.Core.Services;
+using Portfolio.Domain.Models;
+using Portfolio.Domain.Services;
 
 namespace Portfolio.Infrastructure.Services;
 

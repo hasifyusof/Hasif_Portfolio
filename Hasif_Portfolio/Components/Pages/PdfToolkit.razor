@@ -1,0 +1,589 @@
+@page "/pdf-toolkit"
+@implements IAsyncDisposable
+@inject IPdfToolkitApiClient ApiClient
+@inject PdfToolkitClientOptions Options
+@inject IJSRuntime JS
+@inject ILogger<PdfToolkit> Logger
+
+<PageTitle>PDF Toolkit | Muhammad Hasif bin Yusof</PageTitle>
+
+<div class="pdf-toolkit-page">
+    <section class="pdf-toolkit-intro" aria-labelledby="pdf-toolkit-title">
+        <p class="eyebrow">Document utilities</p>
+        <h1 id="pdf-toolkit-title">PDF Toolkit</h1>
+        <p class="pdf-toolkit-description">
+            Merge, split, organize, and preview PDFs in a temporary in-memory workspace. Files expire automatically.
+        </p>
+    </section>
+
+    <section class="upload-panel" aria-labelledby="upload-heading">
+        <div>
+            <p class="eyebrow">Start here</p>
+            <h2 id="upload-heading">Choose PDF files</h2>
+            <p>Maximum @(Options.MaximumFileSizeBytes / (1024 * 1024)) MB per PDF. Documents stay temporarily in memory and expire automatically.</p>
+        </div>
+        <InputFile OnChange="UploadFilesAsync" accept=".pdf,application/pdf" multiple disabled="@_isBusy" />
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(_errorMessage))
+    {
+        <p class="feedback feedback-error" role="alert">@_errorMessage</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(_statusMessage))
+    {
+        <p class="feedback" role="status">@_statusMessage</p>
+    }
+
+    @if (_documents.Count == 0)
+    {
+        <section class="empty-state">
+            <h2>Your document workspace</h2>
+            <p>Upload a PDF to preview pages, change their order, rotate or remove pages, merge files, split page ranges, or run best-effort compression.</p>
+        </section>
+    }
+    else
+    {
+        <div class="workspace-grid">
+            <section class="document-panel" aria-labelledby="documents-heading">
+                <div class="panel-heading">
+                    <div><p class="eyebrow">Workspace</p><h2 id="documents-heading">Your documents</h2></div>
+                    <span>@_documents.Count files</span>
+                </div>
+                <p class="selection-hint">Choose one document to preview or organize. Check two or more to merge.</p>
+                <ul class="document-list">
+                    @foreach (var document in _documents)
+                    {
+                        <li @key="document.Id" class="document-row @(document.Id == _selectedDocumentId ? "is-selected" : string.Empty)">
+                            <label class="merge-select">
+                                <input type="checkbox" checked="@_mergeSelection.Contains(document.Id)" @onchange="args => ToggleMergeSelection(document.Id, args)" aria-label="Select @document.FileName for merge" />
+                            </label>
+                            <button class="document-select" type="button" @onclick="() => SelectDocumentAsync(document)" disabled="@_isBusy">
+                                <strong>@document.FileName</strong>
+                                <span>@document.PageCount pages · @FormatSize(document.SizeInBytes)</span>
+                            </button>
+                            <button class="icon-button" type="button" title="Remove document" aria-label="Remove @document.FileName" @onclick="() => DeleteDocumentAsync(document)" disabled="@_isBusy">×</button>
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            @if (_selectedDocument is not null)
+            {
+                <section class="preview-panel" aria-labelledby="preview-heading">
+                    <div class="panel-heading">
+                        <div><p class="eyebrow">PDF.js preview</p><h2 id="preview-heading">@SelectedDocument.FileName</h2></div>
+                        <span>@SelectedDocument.PageCount pages</span>
+                    </div>
+                    <div class="preview-frame">
+                        <canvas @ref="_previewCanvas" aria-label="PDF page preview"></canvas>
+                        @if (_previewBytes is null)
+                        {
+                            <p class="preview-placeholder">Select a document to preview its first page.</p>
+                        }
+                    </div>
+                    @if (_previewBytes is not null)
+                    {
+                        <div class="preview-controls">
+                            <button type="button" class="tool-button" @onclick="PreviousPreviewPage" disabled="@(_previewPage <= 1)">Previous</button>
+                            <span>Page @_previewPage of @_previewPageCount</span>
+                            <button type="button" class="tool-button" @onclick="NextPreviewPage" disabled="@(_previewPage >= _previewPageCount)">Next</button>
+                        </div>
+                    }
+                </section>
+            }
+        </div>
+
+        <section class="operations-panel" aria-labelledby="operations-heading">
+            <div class="panel-heading">
+                <div><p class="eyebrow">Tools</p><h2 id="operations-heading">Process documents</h2></div>
+                @if (_isBusy)
+                {
+                    <span class="processing-indicator">Processing…</span>
+                }
+            </div>
+            <div class="operation-grid">
+                <article class="operation-card">
+                    <h3>Merge</h3>
+                    <p>Combine checked documents in the order shown above.</p>
+                    <button class="tool-button tool-button-primary" type="button" @onclick="MergeAsync" disabled="@(_isBusy || _mergeSelection.Count < 2)">Merge selected</button>
+                </article>
+                <article class="operation-card">
+                    <h3>Split</h3>
+                    <p>Separate page groups by commas; use a dash for ranges, for example 1-2, 3, 4-6.</p>
+                    <label class="field-label" for="split-groups">Page groups</label>
+                    <input id="split-groups" class="text-field" @bind="_splitGroups" disabled="@_isBusy" />
+                    <button class="tool-button tool-button-primary" type="button" @onclick="SplitAsync" disabled="@(_isBusy || _selectedDocument is null)">Split PDF</button>
+                </article>
+                <article class="operation-card">
+                    <h3>Compress</h3>
+                    <p>Rewrites PDF content streams; some PDFs may not become smaller.</p>
+                    <button class="tool-button tool-button-primary" type="button" @onclick="CompressAsync" disabled="@(_isBusy || _selectedDocument is null)">Compress selected</button>
+                </article>
+                <article class="operation-card">
+                    <h3>Organize pages</h3>
+                    <p>Reorder, rotate, remove, or extract pages with the list below.</p>
+                    <button class="tool-button tool-button-primary" type="button" @onclick="OrganizeAsync" disabled="@(_isBusy || _selectedDocument is null || _pages.Count == 0)">Save page changes</button>
+                </article>
+            </div>
+
+            @if (_pages.Count > 0)
+            {
+                <ol class="page-list" aria-label="Page order and rotation">
+                    @foreach (var pageItem in _pages)
+                    {
+                        <li @key="pageItem.Number" class="page-row">
+                            <span>Page @pageItem.Number <small>(@pageItem.RotationDegrees°)</small></span>
+                            <div class="page-actions">
+                                <button type="button" class="tool-button" @onclick="() => MovePage(pageItem, -1)" disabled="@(_isBusy || _pages.IndexOf(pageItem) == 0)" aria-label="Move page @pageItem.Number up">↑</button>
+                                <button type="button" class="tool-button" @onclick="() => MovePage(pageItem, 1)" disabled="@(_isBusy || _pages.IndexOf(pageItem) == _pages.Count - 1)" aria-label="Move page @pageItem.Number down">↓</button>
+                                <button type="button" class="tool-button" @onclick="() => RotatePage(pageItem)" disabled="@_isBusy" aria-label="Rotate page @pageItem.Number">Rotate</button>
+                                <button type="button" class="tool-button" @onclick="() => RemovePage(pageItem)" disabled="@_isBusy" aria-label="Remove page @pageItem.Number">Remove</button>
+                            </div>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+
+        @if (_outputs.Count > 0)
+        {
+            <section class="output-panel" aria-labelledby="outputs-heading">
+                <div class="panel-heading"><div><p class="eyebrow">Ready</p><h2 id="outputs-heading">Processed documents</h2></div></div>
+                <ul class="output-list">
+                    @foreach (var output in _outputs)
+                    {
+                        <li @key="output.Id">
+                            <span><strong>@output.FileName</strong> · @output.PageCount pages · @FormatSize(output.SizeInBytes)</span>
+                            <button class="tool-button" type="button" @onclick="() => DownloadAsync(output)" disabled="@_isBusy">Download</button>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private readonly List<PdfDocumentResponse> _documents = [];
+    private readonly List<PdfDocumentResponse> _outputs = [];
+    private readonly HashSet<Guid> _mergeSelection = [];
+    private readonly List<PdfPageRequest> _pages = [];
+    private IJSObjectReference? _previewModule;
+    private ElementReference _previewCanvas;
+    private PdfDocumentResponse? _selectedDocument;
+    private PdfDocumentResponse SelectedDocument => _selectedDocument
+        ?? throw new InvalidOperationException("A PDF document must be selected for this action.");
+    private Guid? _selectedDocumentId;
+    private byte[]? _previewBytes;
+    private int _previewPage = 1;
+    private int _previewPageCount;
+    private bool _previewRenderPending;
+    private bool _isBusy;
+    private string _splitGroups = "1";
+    private string? _errorMessage;
+    private string? _statusMessage;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _previewModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/pdfToolkitPreview.js");
+            }
+            catch (JSException exception)
+            {
+                Logger.LogError(exception, "Unable to load PDF.js preview module.");
+                _errorMessage = "The PDF preview module could not be loaded.";
+                StateHasChanged();
+            }
+        }
+
+        if (_previewRenderPending && _previewModule is not null && _previewBytes is not null)
+        {
+            _previewRenderPending = false;
+            await RenderPreviewAsync();
+        }
+    }
+
+    private async Task UploadFilesAsync(InputFileChangeEventArgs args)
+    {
+        ClearFeedback();
+        if (args.FileCount > Options.MaximumFilesPerOperation)
+        {
+            _errorMessage = $"Choose no more than {Options.MaximumFilesPerOperation} files in one upload.";
+            return;
+        }
+
+        _isBusy = true;
+        try
+        {
+            foreach (var file in args.GetMultipleFiles(Options.MaximumFilesPerOperation))
+            {
+                if (!string.Equals(Path.GetExtension(file.Name), ".pdf", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new PdfToolkitApiException(System.Net.HttpStatusCode.BadRequest, $"'{file.Name}' is not a PDF file.");
+                }
+
+                var document = await ApiClient.UploadAsync(file, _lifetime.Token);
+                _documents.Add(document);
+                _statusMessage = $"Uploaded {document.FileName}.";
+                if (_selectedDocument is null)
+                {
+                    await SelectDocumentAsync(document);
+                }
+            }
+        }
+        catch (PdfToolkitApiException exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to reach the PDF Toolkit API while uploading a document.");
+            _errorMessage = "The PDF service is currently unavailable. Try again shortly.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task SelectDocumentAsync(PdfDocumentResponse document)
+    {
+        _selectedDocument = document;
+        _selectedDocumentId = document.Id;
+        _pages.Clear();
+        _pages.AddRange(Enumerable.Range(1, document.PageCount).Select(number => new PdfPageRequest(number, 0)));
+        _previewPage = 1;
+        _previewPageCount = document.PageCount;
+        _previewBytes = null;
+        _previewRenderPending = false;
+        try
+        {
+            _previewBytes = await ApiClient.GetContentAsync(document.Id, _lifetime.Token);
+            _previewRenderPending = true;
+        }
+        catch (PdfToolkitApiException exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to retrieve PDF document {DocumentId} for preview.", document.Id);
+            _errorMessage = "The PDF service is currently unavailable. Try again shortly.";
+        }
+    }
+
+    private async Task RenderPreviewAsync()
+    {
+        if (_previewModule is null || _previewBytes is null || _selectedDocumentId is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _previewPageCount = await _previewModule.InvokeAsync<int>(
+                "renderPdfPage",
+                _lifetime.Token,
+                _previewCanvas,
+                _selectedDocumentId.Value.ToString(),
+                _previewBytes,
+                _previewPage);
+        }
+        catch (JSException exception)
+        {
+            Logger.LogError(exception, "Unable to render a PDF preview.");
+            _errorMessage = "The PDF preview could not be rendered. You can still process or download the document.";
+        }
+    }
+
+    private async Task PreviousPreviewPage()
+    {
+        if (_previewPage > 1)
+        {
+            _previewPage--;
+            await RenderPreviewAsync();
+        }
+    }
+
+    private async Task NextPreviewPage()
+    {
+        if (_previewPage < _previewPageCount)
+        {
+            _previewPage++;
+            await RenderPreviewAsync();
+        }
+    }
+
+    private void ToggleMergeSelection(Guid id, ChangeEventArgs args)
+    {
+        if (args.Value is true || string.Equals(args.Value?.ToString(), "true", StringComparison.OrdinalIgnoreCase))
+        {
+            _mergeSelection.Add(id);
+        }
+        else
+        {
+            _mergeSelection.Remove(id);
+        }
+    }
+
+    private void MovePage(PdfPageRequest page, int offset)
+    {
+        var index = _pages.IndexOf(page);
+        var target = index + offset;
+        if (target < 0 || target >= _pages.Count)
+        {
+            return;
+        }
+
+        _pages.RemoveAt(index);
+        _pages.Insert(target, page);
+    }
+
+    private void RotatePage(PdfPageRequest page)
+    {
+        var index = _pages.IndexOf(page);
+        _pages[index] = page with { RotationDegrees = (page.RotationDegrees + 90) % 360 };
+    }
+
+    private void RemovePage(PdfPageRequest page) => _pages.Remove(page);
+
+    private Task MergeAsync() => RunOperationAsync(ct => ApiClient.MergeAsync(new MergePdfRequest(
+        _documents.Where(document => _mergeSelection.Contains(document.Id)).Select(document => document.Id).ToArray(),
+        "merged.pdf"), ct));
+
+    private async Task SplitAsync()
+    {
+        if (_selectedDocument is null)
+        {
+            _errorMessage = "Select a PDF to split.";
+            return;
+        }
+
+        if (!TryParsePageGroups(_splitGroups, out var groups, out var error))
+        {
+            _errorMessage = error;
+            return;
+        }
+
+        if (groups.Count > Options.MaximumFilesPerOperation)
+        {
+            _errorMessage = $"Split into no more than {Options.MaximumFilesPerOperation} output files per operation.";
+            return;
+        }
+
+        await RunOperationAsync(ct => ApiClient.SplitAsync(new SplitPdfRequest(SelectedDocument.Id, groups), ct));
+    }
+
+    private async Task CompressAsync()
+    {
+        if (_selectedDocument is null)
+        {
+            return;
+        }
+
+        await RunOperationAsync(ct => ApiClient.CompressAsync(
+            new CompressPdfRequest(SelectedDocument.Id, "compressed.pdf"), ct));
+    }
+
+    private async Task OrganizeAsync()
+    {
+        if (_selectedDocument is null)
+        {
+            return;
+        }
+
+        await RunOperationAsync(ct => ApiClient.OrganizeAsync(
+            new OrganizePdfRequest(SelectedDocument.Id, _pages.ToArray(), "organized.pdf"), ct));
+    }
+
+    private async Task RunOperationAsync(Func<CancellationToken, Task<PdfOperationSubmissionResponse>> operation)
+    {
+        ClearFeedback();
+        _isBusy = true;
+        try
+        {
+            var submission = await operation(_lifetime.Token);
+            if (submission.JobId is not Guid jobId)
+            {
+                AddOutputs(submission.Documents);
+                _statusMessage = $"Operation completed. {submission.Documents.Count} output file(s) are ready.";
+                return;
+            }
+
+            _statusMessage = "This larger document is processing in the background…";
+            while (true)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(1), _lifetime.Token);
+                var job = await ApiClient.GetJobAsync(jobId, _lifetime.Token);
+                if (job.Status == "completed")
+                {
+                    AddOutputs(job.Documents);
+                    _statusMessage = $"Background operation completed. {job.Documents.Count} output file(s) are ready.";
+                    return;
+                }
+
+                if (job.Status == "failed")
+                {
+                    _errorMessage = $"PDF processing failed ({job.ErrorCode ?? "unknown_error"}).";
+                    return;
+                }
+            }
+        }
+        catch (PdfToolkitApiException exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to reach the PDF Toolkit API while processing a document.");
+            _errorMessage = "The PDF service is currently unavailable. Try again shortly.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private void AddOutputs(IEnumerable<PdfDocumentResponse> outputs)
+    {
+        foreach (var output in outputs)
+        {
+            _outputs.Add(output);
+            _documents.Add(output);
+        }
+    }
+
+    private async Task DownloadAsync(PdfDocumentResponse document)
+    {
+        try
+        {
+            var bytes = await ApiClient.GetContentAsync(document.Id, _lifetime.Token);
+            if (_previewModule is null)
+            {
+                throw new InvalidOperationException("The PDF Toolkit JavaScript module is not loaded.");
+            }
+
+            await _previewModule.InvokeVoidAsync("downloadPdf", _lifetime.Token, document.FileName, bytes);
+        }
+        catch (PdfToolkitApiException exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to reach the PDF Toolkit API while downloading document {DocumentId}.", document.Id);
+            _errorMessage = "The PDF service is currently unavailable. Try again shortly.";
+        }
+        catch (JSException exception)
+        {
+            Logger.LogError(exception, "Unable to download PDF document {DocumentId}.", document.Id);
+            _errorMessage = "The document could not be downloaded.";
+        }
+    }
+
+    private async Task DeleteDocumentAsync(PdfDocumentResponse document)
+    {
+        try
+        {
+            await ApiClient.DeleteAsync(document.Id, _lifetime.Token);
+            _documents.Remove(document);
+            _outputs.RemoveAll(output => output.Id == document.Id);
+            _mergeSelection.Remove(document.Id);
+            if (_selectedDocumentId == document.Id)
+            {
+                _selectedDocument = null;
+                _selectedDocumentId = null;
+                _previewBytes = null;
+                _pages.Clear();
+            }
+        }
+        catch (PdfToolkitApiException exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to reach the PDF Toolkit API while deleting document {DocumentId}.", document.Id);
+            _errorMessage = "The PDF service is currently unavailable. Try again shortly.";
+        }
+    }
+
+    private bool TryParsePageGroups(string value, out IReadOnlyList<IReadOnlyList<int>> groups, out string error)
+    {
+        groups = Array.Empty<IReadOnlyList<int>>();
+        error = string.Empty;
+        if (_selectedDocument is null)
+        {
+            error = "Select a PDF to split.";
+            return false;
+        }
+
+        var parsedGroups = new List<IReadOnlyList<int>>();
+        foreach (var segment in value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var range = segment.Split('-', StringSplitOptions.TrimEntries);
+            if (range.Length is < 1 or > 2 || !int.TryParse(range[0], out var first))
+            {
+                error = "Enter page groups like 1-2, 3, 4-6.";
+                return false;
+            }
+
+            var last = first;
+            if (range.Length == 2 && !int.TryParse(range[1], out last))
+            {
+                error = "Enter page groups like 1-2, 3, 4-6.";
+                return false;
+            }
+
+            if (first < 1 || last < first || last > SelectedDocument.PageCount)
+            {
+                error = $"Page groups must be within 1 and {SelectedDocument.PageCount}.";
+                return false;
+            }
+
+            parsedGroups.Add(Enumerable.Range(first, last - first + 1).ToArray());
+        }
+
+        if (parsedGroups.Count == 0)
+        {
+            error = "Enter at least one page group.";
+            return false;
+        }
+
+        groups = parsedGroups;
+        return true;
+    }
+
+    private static string FormatSize(long sizeInBytes) => sizeInBytes < 1024 * 1024
+        ? $"{sizeInBytes / 1024d:0.#} KB"
+        : $"{sizeInBytes / (1024d * 1024):0.##} MB";
+
+    private void ClearFeedback()
+    {
+        _errorMessage = null;
+        _statusMessage = null;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _lifetime.Cancel();
+        if (_previewModule is not null)
+        {
+            try
+            {
+                await _previewModule.InvokeVoidAsync("dispose");
+                await _previewModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException exception)
+            {
+                Logger.LogDebug(exception, "PDF preview module disconnected during component disposal.");
+            }
+        }
+
+        _lifetime.Dispose();
+    }
+}

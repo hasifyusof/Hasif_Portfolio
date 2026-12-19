@@ -40,6 +40,26 @@
     line-height: 1.8;
 }
 
+.project-navigation {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1rem clamp(1.5rem, 8vw, 7.5rem);
+    border-bottom: 1px solid var(--projects-line);
+    background: #fff;
+}
+
+.project-navigation a {
+    color: var(--projects-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.project-navigation a:hover,
+.project-navigation a:focus-visible {
+    color: var(--projects-accent);
+}
+
 .projects-content {
     padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 8vw, 7.5rem);
     background: #fff;

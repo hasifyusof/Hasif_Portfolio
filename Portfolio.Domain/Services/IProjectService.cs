@@ -1,6 +1,6 @@
-using Portfolio.Core.Models;
+using Portfolio.Domain.Models;
 
-namespace Portfolio.Core.Services;
+namespace Portfolio.Domain.Services;
 
 public interface IProjectService
 {

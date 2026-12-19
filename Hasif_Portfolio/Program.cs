@@ -1,8 +1,16 @@
 using Hasif_Portfolio.Components;
-using Portfolio.Core.Services;
+using Hasif_Portfolio.Services;
+using Portfolio.Domain.Services;
 using Portfolio.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+var pdfToolkitClientOptions = builder.Configuration
+    .GetSection(PdfToolkitClientOptions.SectionName)
+    .Get<PdfToolkitClientOptions>() ?? new PdfToolkitClientOptions();
+if (!Uri.TryCreate(pdfToolkitClientOptions.BaseAddress, UriKind.Absolute, out var pdfToolkitApiAddress))
+{
+    throw new InvalidOperationException("The configured PDF Toolkit API base address must be an absolute URI.");
+}
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -10,6 +18,9 @@ builder.Services.AddRazorComponents()
 builder.Services.AddSingleton<MarkdownHtmlRenderer>();
 builder.Services.AddSingleton<IBlogService, MarkdownBlogService>();
 builder.Services.AddSingleton<IProjectService, JsonProjectService>();
+builder.Services.AddSingleton(pdfToolkitClientOptions);
+builder.Services.AddHttpClient<IPdfToolkitApiClient, PdfToolkitApiClient>(client =>
+    client.BaseAddress = pdfToolkitApiAddress);
 
 var app = builder.Build();
 
