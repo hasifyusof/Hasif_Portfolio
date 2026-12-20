@@ -1,8 +1,8 @@
 .blog-article-page {
     min-height: 100%;
     padding: clamp(3rem, 7vw, 6rem) clamp(1.5rem, 9vw, 8rem);
-    color: #182824;
-    background: #fff;
+    color: var(--color-text);
+    background: transparent;
 }
 
 .blog-article {
@@ -12,22 +12,22 @@
 
 .blog-article-header {
     padding-bottom: 2rem;
-    border-bottom: 1px solid #dce3dd;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .blog-back-link {
-    color: #64736d;
+    color: var(--color-muted);
     font-size: 0.9rem;
     text-decoration: none;
 }
 
 .blog-back-link:hover {
-    color: #bd613f;
+    color: var(--color-accent);
 }
 
 .blog-article-date {
     margin: 2.5rem 0 0.75rem;
-    color: #64736d;
+    color: var(--color-muted);
     font-size: 0.82rem;
 }
 
@@ -42,7 +42,7 @@
 .blog-article-summary {
     max-width: 620px;
     margin: 1.25rem 0 0;
-    color: #64736d;
+    color: var(--color-muted);
     font-size: 1.1rem;
     line-height: 1.75;
 }
@@ -65,7 +65,7 @@
 .blog-article-content ::deep p,
 .blog-article-content ::deep ul,
 .blog-article-content ::deep ol {
-    color: #35443e;
+    color: var(--color-muted);
 }
 
 .blog-article-content ::deep a {
@@ -76,7 +76,9 @@
 .blog-article-content ::deep pre {
     overflow-x: auto;
     padding: 1rem;
-    background: #f1f3ed;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-surface-raised);
 }
 
 .blog-article-content ::deep code {
@@ -86,10 +88,10 @@
 .blog-article-message {
     max-width: 760px;
     margin: 0 auto;
-    color: #64736d;
+    color: var(--color-muted);
     line-height: 1.7;
 }
 
 .blog-article-message h1 {
-    color: #182824;
+    color: var(--color-text);
 }

@@ -1,19 +1,60 @@
-html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+:root {
+    color-scheme: dark;
+    --color-background: #050505;
+    --color-surface: #0b0b0b;
+    --color-surface-raised: #141414;
+    --color-text: #f2f2f2;
+    --color-muted: #a1a1a1;
+    --color-border: #282828;
+    --color-border-strong: #3a3a3a;
+    --color-accent: #d6f27a;
+    --color-accent-glow: rgba(214, 242, 122, 0.28);
+    font-family: Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--color-background);
+    color: var(--color-text);
 }
 
-a, .btn-link {
-    color: #006bb7;
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
-.btn-primary {
-    color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 8rem;
+    background: var(--color-background);
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+body {
+    min-width: 320px;
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+a {
+    color: inherit;
+}
+
+::selection {
+    background: var(--color-accent);
+    color: #080808;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
 }
 
 .content {
@@ -25,15 +66,15 @@ h1:focus {
 }
 
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
+    outline: 1px solid #90c977;
 }
 
 .invalid {
-    outline: 1px solid #e50000;
+    outline: 1px solid #ed7272;
 }
 
 .validation-message {
-    color: #e50000;
+    color: #ff8a8a;
 }
 
 .blazor-error-boundary {

@@ -1,78 +1,23 @@
-.page {
-    display: flex;
-    flex-direction: column;
+.site-shell {
     min-height: 100vh;
+    background: var(--color-background);
+}
+
+.site-header {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    padding: 1rem clamp(1rem, 5.5vw, 5rem) 0;
+    background: rgba(0, 0, 0, 0.92);
+    backdrop-filter: blur(16px);
 }
 
 main {
-    flex: 1;
     min-width: 0;
-}
-
-.sidebar {
-    z-index: 2;
-    color: #f6f4ee;
-    background: #182824;
-}
-
-.top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 3.5rem;
-    padding: 0 1.5rem;
-    border-bottom: 1px solid #e5e9e4;
-    background: #fff;
-}
-
-.topbar-label {
-    color: #182824;
-    font-size: 0.78rem;
-    font-weight: 650;
-}
-
-.topbar-label span {
-    margin: 0 0.5rem;
-    color: #bd613f;
-}
-
-.topbar-note {
-    color: #64736d;
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
 }
 
 .content {
     padding: 0 !important;
-}
-
-@media (max-width: 640.98px) {
-    .top-row {
-        height: 3rem;
-    }
-
-    .topbar-note {
-        font-size: 0.68rem;
-    }
-}
-
-@media (min-width: 641px) {
-    .page {
-        flex-direction: row;
-    }
-
-    .sidebar {
-        flex: 0 0 250px;
-        height: 100vh;
-        position: sticky;
-        top: 0;
-    }
-
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-    }
 }
 
 #blazor-error-ui {
@@ -89,9 +34,15 @@ main {
     z-index: 1000;
 }
 
-    #blazor-error-ui .dismiss {
-        cursor: pointer;
-        position: absolute;
-        right: 0.75rem;
-        top: 0.5rem;
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}
+
+@media (max-width: 600px) {
+    .site-header {
+        padding: 0.65rem 0.75rem 0;
     }
+}

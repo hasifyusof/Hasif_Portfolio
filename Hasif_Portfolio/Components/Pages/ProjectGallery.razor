@@ -1,0 +1,77 @@
+@implements IAsyncDisposable
+@inject IProjectService ProjectService
+@inject ILogger<ProjectGallery> Logger
+
+<section class="project-gallery @(IsStandalone ? "is-standalone" : "is-featured")" id="projects" aria-labelledby="project-gallery-title">
+    <div class="project-gallery-inner">
+        <header class="project-gallery-heading">
+            <div>
+                <p class="eyebrow">Selected work</p>
+                <h2 id="project-gallery-title">Software made useful.</h2>
+            </div>
+            @if (!_isLoading && !_loadFailed)
+            {
+                <span class="project-count">@_projects.Count projects</span>
+            }
+        </header>
+
+        @if (_isLoading)
+        {
+            <p class="project-gallery-message">Loading projects…</p>
+        }
+        else if (_loadFailed)
+        {
+            <p class="project-gallery-message" role="alert">Projects are temporarily unavailable. Please try again later.</p>
+        }
+        else if (_projects.Count == 0)
+        {
+            <p class="project-gallery-message">There are no projects to display yet.</p>
+        }
+        else
+        {
+            <div class="project-grid" aria-live="polite">
+                @foreach (var project in _projects)
+                {
+                    <ProjectCard @key="project.Id" Item="project" />
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    private readonly CancellationTokenSource _loadCancellation = new();
+    private IReadOnlyList<Project> _projects = Array.Empty<Project>();
+    private bool _isLoading = true;
+    private bool _loadFailed;
+
+    [Parameter]
+    public bool IsStandalone { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _projects = await ProjectService.GetAllAsync(_loadCancellation.Token);
+        }
+        catch (OperationCanceledException) when (_loadCancellation.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Unable to load projects for the showcase.");
+            _loadFailed = true;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _loadCancellation.Cancel();
+        _loadCancellation.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

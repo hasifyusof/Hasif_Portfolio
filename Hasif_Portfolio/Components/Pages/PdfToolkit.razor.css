@@ -1,11 +1,11 @@
 .pdf-toolkit-page {
-    --tool-ink: #182824;
-    --tool-muted: #64736d;
-    --tool-accent: #bd613f;
-    --tool-line: #dce3dd;
+    --tool-ink: var(--color-text);
+    --tool-muted: var(--color-muted);
+    --tool-accent: var(--color-accent);
+    --tool-line: var(--color-border);
     min-height: calc(100vh - 3.5rem);
     padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 6vw, 5rem);
-    background: #f1f3ed;
+    background: transparent;
     color: var(--tool-ink);
 }
 
@@ -50,7 +50,8 @@
 .output-panel,
 .empty-state {
     border: 1px solid var(--tool-line);
-    background: #fff;
+    border-radius: 1rem;
+    background: var(--color-surface);
 }
 
 .upload-panel {
@@ -78,8 +79,8 @@
 .feedback {
     margin: 1rem 0 0;
     padding: 0.85rem 1rem;
-    border-left: 3px solid #6b9474;
-    background: #fff;
+    border-left: 3px solid var(--tool-accent);
+    background: var(--color-surface);
     color: var(--tool-ink);
 }
 
@@ -149,7 +150,7 @@
 
 .document-row.is-selected {
     border-color: var(--tool-accent);
-    background: #fbf7f3;
+    background: var(--color-surface-raised);
 }
 
 .merge-select {
@@ -187,7 +188,7 @@
     width: 2rem;
     height: 2rem;
     border: 1px solid var(--tool-line);
-    background: #fff;
+    background: var(--color-surface-raised);
     color: var(--tool-muted);
     cursor: pointer;
 }
@@ -200,7 +201,8 @@
     overflow: auto;
     margin-top: 1rem;
     padding: 1rem;
-    background: #e8ebe7;
+    border-radius: 0.75rem;
+    background: #171717;
 }
 
 .preview-frame canvas {
@@ -249,6 +251,8 @@
     align-items: flex-start;
     padding: 1rem;
     border: 1px solid var(--tool-line);
+    border-radius: 0.75rem;
+    background: var(--color-surface-raised);
 }
 
 .operation-card h3 {
@@ -282,8 +286,9 @@
 .tool-button {
     min-height: 2.35rem;
     padding: 0.45rem 0.75rem;
-    border: 1px solid var(--tool-ink);
-    background: #fff;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 0.5rem;
+    background: var(--color-surface-raised);
     color: var(--tool-ink);
     font-size: 0.78rem;
     font-weight: 650;
@@ -295,15 +300,23 @@
     color: var(--tool-accent);
 }
 
+.tool-button,
+.document-row,
+.text-field,
+.icon-button {
+    border-radius: 0.5rem;
+}
+
 .tool-button-primary {
     margin-top: auto;
-    background: var(--tool-ink);
-    color: #fff;
+    border-color: var(--tool-accent);
+    background: var(--tool-accent);
+    color: #080808;
 }
 
 .tool-button-primary:hover:not(:disabled) {
-    background: var(--tool-accent);
-    color: #fff;
+    background: #e2f79b;
+    color: #080808;
 }
 
 .tool-button:disabled,

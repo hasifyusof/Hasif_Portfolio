@@ -16,5 +16,14 @@
     "Technologies": ["C#", "Blazor", "ASP.NET", "Entity Framework Core", "Microsoft SQL Server", "REST APIs", "CSS"],
     "ProjectUrl": null,
     "SourceUrl": "https://github.com/hasifyusof/Hasif_Portfolio"
+  },
+  {
+    "Id": "pdf-toolkit",
+    "Name": "PDF Toolkit",
+    "Status": "Completed",
+    "Description": "Upload, preview, merge, split, organize pages, compress, and download PDFs in a temporary in-memory workspace.",
+    "Technologies": ["C#", ".NET", "Blazor Server", "ASP.NET Core Minimal APIs", "PDFsharp", "PdfPig", "PDF.js"],
+    "ProjectUrl": "/pdf-toolkit",
+    "SourceUrl": "https://github.com/hasifyusof/Hasif_Portfolio"
   }
 ]

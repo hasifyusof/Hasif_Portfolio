@@ -1,28 +1,27 @@
-﻿<div class="nav-panel">
-    <div class="nav-brand">
-        <a href="/" aria-label="Muhammad Hasif Bin Yusof, home">
-            <span class="brand-mark" aria-hidden="true">H</span>
-            <span class="brand-name">Muhammad Hasif<br />Bin Yusof</span>
-        </a>
-        <span class="brand-role">Full-Stack<br />Software Engineer</span>
-    </div>
+﻿<div class="nav-frame">
+    <a class="nav-brand" href="/#top" aria-label="Muhammad Hasif Bin Yusof, home">
+        <span class="brand-mark" aria-hidden="true">H<span>.</span></span>
+        <span class="brand-name">Muhammad Hasif<br />Bin Yusof</span>
+    </a>
 
-    <button class="navbar-toggler" type="button" aria-label="Toggle navigation" aria-expanded="@isNavMenuOpen" @onclick="ToggleNavigation">
+    <button class="navbar-toggler" type="button" aria-label="Toggle navigation" aria-controls="main-navigation" aria-expanded="@isNavMenuOpen" @onclick="ToggleNavigation">
         <span class="menu-icon" aria-hidden="true"></span>
     </button>
 
-    <nav class="nav-scrollable @(isNavMenuOpen ? "is-open" : string.Empty)" aria-label="Main navigation">
-        <span class="nav-heading">Explore</span>
-        <NavLink class="nav-link" href="/" Match="NavLinkMatch.All" @onclick="CloseNavigation">Home</NavLink>
-        <a class="nav-link" href="/#about" @onclick="CloseNavigation">About</a>
-        <a class="nav-link" href="/#experience" @onclick="CloseNavigation">Experience</a>
-        <a class="nav-link" href="/#skills" @onclick="CloseNavigation">Skills</a>
-        <NavLink class="nav-link" href="/projects" Match="NavLinkMatch.All" @onclick="CloseNavigation">Projects</NavLink>
-        <a class="nav-link" href="/#education" @onclick="CloseNavigation">Education</a>
-        <a class="nav-link" href="/#contact" @onclick="CloseNavigation">Contact</a>
+    <nav id="main-navigation" class="nav-scrollable @(isNavMenuOpen ? "is-open" : string.Empty)" aria-label="Main navigation">
+        <div class="nav-links">
+            <a class="nav-link" href="/#top" @onclick="CloseNavigation">Home</a>
+            <a class="nav-link" href="/#about" @onclick="CloseNavigation">About</a>
+            <a class="nav-link" href="/#expertise" @onclick="CloseNavigation">Expertise</a>
+            <a class="nav-link" href="/#projects" @onclick="CloseNavigation">Projects</a>
+            <a class="nav-link" href="/#experience" @onclick="CloseNavigation">Experience</a>
+            <a class="nav-link" href="/#contact" @onclick="CloseNavigation">Contact</a>
+        </div>
+        <div class="nav-meta">
+            <span class="nav-role"><span class="status-dot" aria-hidden="true"></span> Full-Stack Software Engineer · Selangor, Malaysia</span>
+            <a class="nav-contact" href="/#contact" @onclick="CloseNavigation">Let’s talk <span aria-hidden="true">↗</span></a>
+        </div>
     </nav>
-
-    <span class="nav-caption">A considered approach<br />to building what’s next.</span>
 </div>
 
 @code {
