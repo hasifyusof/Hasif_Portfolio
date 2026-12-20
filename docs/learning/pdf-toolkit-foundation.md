@@ -31,6 +31,12 @@ Projects page navigation link
 
 The PDF Toolkit link is available from the Projects page navigation and routes to the dedicated page; it does not create another frontend application. The app-level Interactive Server render mode is required for file-input events, preview controls, and PDF operations to run. The Blazor page uploads PDFs, previews them with PDF.js, supports merge/split/compress/organize operations, and lets users download or delete outputs. The editor supports reordering, rotating, and removing pages; extraction is available through split page groups.
 
+## PDF Toolkit workspace layout
+
+The page keeps a full-width introduction and upload area above its document workspace. On desktop, the workspace maps the Figma editor structure to three existing functional regions: the document list on the left, the PDF.js preview in the main canvas, and processing/page controls in a right-hand rail. Processed outputs remain grouped beneath the workspace. At tablet widths the document list spans the top, with preview and tools side by side; on mobile all regions stack vertically.
+
+This is a layout-only translation in `Components/Pages/PdfToolkit.razor` and its isolated stylesheet. Existing interaction handlers, API calls, validation, and processing behavior remain in the page; the stylesheet continues to use the portfolio's existing color variables, type, and control styles rather than Figma's visual styling.
+
 ## In-memory retention
 
 `PdfToolkitOptions` configures the maximum upload size, aggregate in-memory storage capacity, maximum files per operation, in-memory retention, and background-processing threshold. The initial limits are 25 MB per file and 250 MB of retained PDF bytes. `InMemoryPdfStore` copies document bytes on write and read, enforces both storage limits, assigns an expiry time, and uses a disposable timer to remove expired documents. The operation-job store also removes expired job metadata. The API reads these values from its `PdfToolkit` configuration section.

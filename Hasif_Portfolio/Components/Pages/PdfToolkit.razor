@@ -91,59 +91,59 @@
                     }
                 </section>
             }
-        </div>
 
-        <section class="operations-panel" aria-labelledby="operations-heading">
-            <div class="panel-heading">
-                <div><p class="eyebrow">Tools</p><h2 id="operations-heading">Process documents</h2></div>
-                @if (_isBusy)
-                {
-                    <span class="processing-indicator">Processing…</span>
-                }
-            </div>
-            <div class="operation-grid">
-                <article class="operation-card">
-                    <h3>Merge</h3>
-                    <p>Combine checked documents in the order shown above.</p>
-                    <button class="tool-button tool-button-primary" type="button" @onclick="MergeAsync" disabled="@(_isBusy || _mergeSelection.Count < 2)">Merge selected</button>
-                </article>
-                <article class="operation-card">
-                    <h3>Split</h3>
-                    <p>Separate page groups by commas; use a dash for ranges, for example 1-2, 3, 4-6.</p>
-                    <label class="field-label" for="split-groups">Page groups</label>
-                    <input id="split-groups" class="text-field" @bind="_splitGroups" disabled="@_isBusy" />
-                    <button class="tool-button tool-button-primary" type="button" @onclick="SplitAsync" disabled="@(_isBusy || _selectedDocument is null)">Split PDF</button>
-                </article>
-                <article class="operation-card">
-                    <h3>Compress</h3>
-                    <p>Rewrites PDF content streams; some PDFs may not become smaller.</p>
-                    <button class="tool-button tool-button-primary" type="button" @onclick="CompressAsync" disabled="@(_isBusy || _selectedDocument is null)">Compress selected</button>
-                </article>
-                <article class="operation-card">
-                    <h3>Organize pages</h3>
-                    <p>Reorder, rotate, remove, or extract pages with the list below.</p>
-                    <button class="tool-button tool-button-primary" type="button" @onclick="OrganizeAsync" disabled="@(_isBusy || _selectedDocument is null || _pages.Count == 0)">Save page changes</button>
-                </article>
-            </div>
-
-            @if (_pages.Count > 0)
-            {
-                <ol class="page-list" aria-label="Page order and rotation">
-                    @foreach (var pageItem in _pages)
+            <section class="operations-panel" aria-labelledby="operations-heading">
+                <div class="panel-heading">
+                    <div><p class="eyebrow">Tools</p><h2 id="operations-heading">Process documents</h2></div>
+                    @if (_isBusy)
                     {
-                        <li @key="pageItem.Number" class="page-row">
-                            <span>Page @pageItem.Number <small>(@pageItem.RotationDegrees°)</small></span>
-                            <div class="page-actions">
-                                <button type="button" class="tool-button" @onclick="() => MovePage(pageItem, -1)" disabled="@(_isBusy || _pages.IndexOf(pageItem) == 0)" aria-label="Move page @pageItem.Number up">↑</button>
-                                <button type="button" class="tool-button" @onclick="() => MovePage(pageItem, 1)" disabled="@(_isBusy || _pages.IndexOf(pageItem) == _pages.Count - 1)" aria-label="Move page @pageItem.Number down">↓</button>
-                                <button type="button" class="tool-button" @onclick="() => RotatePage(pageItem)" disabled="@_isBusy" aria-label="Rotate page @pageItem.Number">Rotate</button>
-                                <button type="button" class="tool-button" @onclick="() => RemovePage(pageItem)" disabled="@_isBusy" aria-label="Remove page @pageItem.Number">Remove</button>
-                            </div>
-                        </li>
+                        <span class="processing-indicator">Processing…</span>
                     }
-                </ol>
-            }
-        </section>
+                </div>
+                <div class="operation-grid">
+                    <article class="operation-card">
+                        <h3>Merge</h3>
+                        <p>Combine checked documents in the order shown above.</p>
+                        <button class="tool-button tool-button-primary" type="button" @onclick="MergeAsync" disabled="@(_isBusy || _mergeSelection.Count < 2)">Merge selected</button>
+                    </article>
+                    <article class="operation-card">
+                        <h3>Split</h3>
+                        <p>Separate page groups by commas; use a dash for ranges, for example 1-2, 3, 4-6.</p>
+                        <label class="field-label" for="split-groups">Page groups</label>
+                        <input id="split-groups" class="text-field" @bind="_splitGroups" disabled="@_isBusy" />
+                        <button class="tool-button tool-button-primary" type="button" @onclick="SplitAsync" disabled="@(_isBusy || _selectedDocument is null)">Split PDF</button>
+                    </article>
+                    <article class="operation-card">
+                        <h3>Compress</h3>
+                        <p>Rewrites PDF content streams; some PDFs may not become smaller.</p>
+                        <button class="tool-button tool-button-primary" type="button" @onclick="CompressAsync" disabled="@(_isBusy || _selectedDocument is null)">Compress selected</button>
+                    </article>
+                    <article class="operation-card">
+                        <h3>Organize pages</h3>
+                        <p>Reorder, rotate, remove, or extract pages with the list below.</p>
+                        <button class="tool-button tool-button-primary" type="button" @onclick="OrganizeAsync" disabled="@(_isBusy || _selectedDocument is null || _pages.Count == 0)">Save page changes</button>
+                    </article>
+                </div>
+
+                @if (_pages.Count > 0)
+                {
+                    <ol class="page-list" aria-label="Page order and rotation">
+                        @foreach (var pageItem in _pages)
+                        {
+                            <li @key="pageItem.Number" class="page-row">
+                                <span>Page @pageItem.Number <small>(@pageItem.RotationDegrees°)</small></span>
+                                <div class="page-actions">
+                                    <button type="button" class="tool-button" @onclick="() => MovePage(pageItem, -1)" disabled="@(_isBusy || _pages.IndexOf(pageItem) == 0)" aria-label="Move page @pageItem.Number up">↑</button>
+                                    <button type="button" class="tool-button" @onclick="() => MovePage(pageItem, 1)" disabled="@(_isBusy || _pages.IndexOf(pageItem) == _pages.Count - 1)" aria-label="Move page @pageItem.Number down">↓</button>
+                                    <button type="button" class="tool-button" @onclick="() => RotatePage(pageItem)" disabled="@_isBusy" aria-label="Rotate page @pageItem.Number">Rotate</button>
+                                    <button type="button" class="tool-button" @onclick="() => RemovePage(pageItem)" disabled="@_isBusy" aria-label="Remove page @pageItem.Number">Remove</button>
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+        </div>
 
         @if (_outputs.Count > 0)
         {
