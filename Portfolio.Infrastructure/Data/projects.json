@@ -25,5 +25,14 @@
     "Technologies": ["C#", ".NET", "Blazor Server", "ASP.NET Core Minimal APIs", "PDFsharp", "PdfPig", "PDF.js"],
     "ProjectUrl": "/pdf-toolkit",
     "SourceUrl": "https://github.com/hasifyusof/Hasif_Portfolio"
+  },
+  {
+    "Id": "data-to-insight",
+    "Name": "Data to Insight",
+    "Status": "In Development",
+    "Description": "Explore CSV and Excel datasets with automatic profiling, deterministic insights, and customizable visualizations in a temporary in-memory workspace.",
+    "Technologies": ["C#", ".NET", "Blazor Server", "ASP.NET Core Minimal APIs", "CSV", "Excel", "SVG"],
+    "ProjectUrl": "/data-to-insight",
+    "SourceUrl": "https://github.com/hasifyusof/Hasif_Portfolio"
   }
 ]

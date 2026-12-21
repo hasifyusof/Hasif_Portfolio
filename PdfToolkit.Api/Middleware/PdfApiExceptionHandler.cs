@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Portfolio.Domain.DataToInsight;
 using Portfolio.Domain.PdfToolkit;
 
 namespace PdfToolkit.Api.Middleware;
@@ -17,14 +18,18 @@ internal sealed class PdfApiExceptionHandler(ILogger<PdfApiExceptionHandler> log
                 (StatusCodes.Status404NotFound, "PDF document not found", "The requested document is missing or expired."),
             PdfOperationException pdfException =>
                 (StatusCodes.Status400BadRequest, "PDF operation could not be completed", pdfException.Message),
+            DataInsightException dataException when dataException.Code is "memory_limit_exceeded" or "dataset_limit_exceeded" =>
+                (StatusCodes.Status503ServiceUnavailable, "Temporary data storage is full", dataException.Message),
+            DataInsightException dataException =>
+                (StatusCodes.Status400BadRequest, "Data to Insight request could not be completed", dataException.Message),
             ArgumentException argumentException =>
-                (StatusCodes.Status400BadRequest, "Invalid PDF operation request", argumentException.Message),
+                (StatusCodes.Status400BadRequest, "Invalid API request", argumentException.Message),
             _ => (0, string.Empty, string.Empty)
         };
 
         if (statusCode == 0)
         {
-            logger.LogError(exception, "Unhandled PDF Toolkit API error at {Path}.", httpContext.Request.Path);
+            logger.LogError(exception, "Unhandled API error at {Path}.", httpContext.Request.Path);
             return false;
         }
 

@@ -1,5 +1,8 @@
 {
   "dependencies": {
     "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0"
   }
 }

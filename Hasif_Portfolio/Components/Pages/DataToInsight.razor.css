@@ -1,0 +1,386 @@
+.data-insight-page {
+    width: min(100% - 2rem, 84rem);
+    margin: 0 auto;
+    padding: clamp(2.5rem, 7vw, 5rem) 0 5rem;
+}
+
+.workspace-intro {
+    max-width: 56rem;
+    margin-bottom: 2.5rem;
+}
+
+.workspace-intro .eyebrow,
+.data-insight-page .eyebrow {
+    color: var(--color-accent);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.workspace-intro h1 {
+    margin: 0.5rem 0 1rem;
+    font-size: clamp(2.8rem, 7vw, 5.6rem);
+    letter-spacing: -0.07em;
+    line-height: 1;
+}
+
+.workspace-intro h1 span {
+    color: #bdbdbd;
+}
+
+.workspace-intro > p:last-child {
+    max-width: 43rem;
+    color: var(--color-muted);
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+.upload-panel,
+.workspace-card {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.upload-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.upload-panel h2,
+.workspace-card h2 {
+    margin: 0.35rem 0;
+    font-size: 1.3rem;
+}
+
+.upload-panel p:not(.eyebrow) {
+    margin: 0;
+    color: var(--color-muted);
+    line-height: 1.6;
+}
+
+.upload-control {
+    max-width: 100%;
+    color: var(--color-muted);
+}
+
+.feedback {
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+}
+
+.feedback-error {
+    border-color: #b95d5d;
+    color: #ffb0a7;
+}
+
+.workspace-summary,
+.workspace-grid {
+    margin-top: 1.5rem;
+}
+
+.workspace-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-surface-raised);
+}
+
+.workspace-summary p {
+    margin: 0.25rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.summary-actions,
+.chart-actions,
+.recommendation-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.workspace-card {
+    min-width: 0;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.profile-card,
+.insights-card {
+    grid-column: 1 / -1;
+}
+
+.card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.card-heading .eyebrow {
+    margin: 0 0 0.45rem;
+}
+
+.card-heading > span,
+.expiry-note {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+.table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    text-align: left;
+}
+
+.data-table th,
+.data-table td {
+    max-width: 18rem;
+    padding: 0.75rem 0.8rem;
+    border-bottom: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+    vertical-align: top;
+}
+
+.data-table th {
+    color: var(--color-accent);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.data-table td {
+    color: #d1d1d1;
+}
+
+.profile-table td:first-child,
+.profile-table th:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--color-surface);
+}
+
+.insight-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.insight-item {
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    background: #101210;
+}
+
+.insight-item h3 {
+    margin: 0.4rem 0;
+    font-size: 1rem;
+}
+
+.insight-item p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.insight-category {
+    color: var(--color-accent);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.empty-message {
+    color: var(--color-muted);
+    line-height: 1.6;
+}
+
+.chart-config {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.chart-config label {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--color-muted);
+    font-size: 0.78rem;
+}
+
+.chart-config .wide-field {
+    grid-column: 1 / -1;
+}
+
+.chart-config select,
+.chart-config input {
+    min-width: 0;
+    min-height: 2.65rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 2px;
+    background: #090b09;
+    color: var(--color-text);
+}
+
+.tool-button {
+    min-height: 2.5rem;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.tool-button:hover:not(:disabled) {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+.tool-button:disabled {
+    cursor: wait;
+    opacity: 0.55;
+}
+
+.tool-button-primary {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: #080808;
+}
+
+.recommendation-list {
+    margin: 1rem 0;
+}
+
+.recommendation-button {
+    border-color: var(--color-border);
+    color: var(--color-muted);
+}
+
+.recommendation-button.is-selected {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+.chart-actions {
+    margin-top: 1rem;
+}
+
+.chart-container {
+    width: 100%;
+    min-height: 18rem;
+    margin-top: 1rem;
+    overflow: hidden;
+    background: #090b09;
+}
+
+.chart-placeholder {
+    display: grid;
+    min-height: 18rem;
+    place-items: center;
+    padding: 1.5rem;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+::deep .insight-chart-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 18rem;
+    color: #f2f2f2;
+    font-family: inherit;
+}
+
+::deep .chart-title {
+    fill: #f2f2f2;
+    font-size: 18px;
+    font-weight: 650;
+}
+
+::deep .chart-axis,
+::deep .chart-grid {
+    stroke: #505750;
+    stroke-width: 1;
+}
+
+::deep .chart-axis-label,
+::deep .chart-tick,
+::deep .chart-legend {
+    fill: #b7c0b9;
+    font-size: 11px;
+}
+
+::deep .chart-doughnut-total {
+    fill: #f2f2f2;
+    font-size: 20px;
+    font-weight: 650;
+}
+
+.expiry-note {
+    margin-top: 1rem;
+}
+
+@media (max-width: 760px) {
+    .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-card,
+    .insights-card {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .data-insight-page {
+        width: min(100% - 1.25rem, 84rem);
+    }
+
+    .upload-panel {
+        align-items: stretch;
+    }
+
+    .upload-control {
+        width: 100%;
+    }
+
+    .chart-config {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chart-config .wide-field {
+        grid-column: auto;
+    }
+}

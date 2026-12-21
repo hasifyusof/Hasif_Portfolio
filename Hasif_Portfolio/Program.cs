@@ -24,6 +24,8 @@ builder.Services.AddSingleton<IProjectService, JsonProjectService>();
 builder.Services.AddSingleton(pdfToolkitClientOptions);
 builder.Services.AddHttpClient<IPdfToolkitApiClient, PdfToolkitApiClient>(client =>
     client.BaseAddress = pdfToolkitApiAddress);
+builder.Services.AddHttpClient<IDataInsightApiClient, DataToInsightApiClient>(client =>
+    client.BaseAddress = pdfToolkitApiAddress);
 
 var app = builder.Build();
 
@@ -39,7 +41,7 @@ else
     app.UseExceptionHandler();
 }
 app.UseWhen(
-    context => !context.Request.Path.StartsWithSegments("/api/pdf"),
+    context => !context.Request.Path.StartsWithSegments("/api"),
     branch => branch.UseStatusCodePagesWithReExecute("/not-found"));
 app.UseHttpsRedirection();
 
@@ -47,6 +49,7 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapPdfToolkitEndpoints();
+app.MapDataToInsightEndpoints();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

@@ -224,6 +224,12 @@ flowchart LR
 
 Alternatives are not configured in the codebase. Conceptually, a different Markdown processor/sanitizer or PDF library could fill similar roles, but changing them would require verifying output compatibility, API behavior, and security properties. No Entity Framework Core, SQL client, Redis, authentication, or external service package is referenced by these projects; technologies named in portfolio content are not evidence of runtime dependencies.
 
+## Data to Insight
+
+The `/data-to-insight` workspace is integrated into the existing Blazor host. Its contracts and domain records are in `Portfolio.Application/DataToInsight` and `Portfolio.Domain/DataToInsight`; parsing, profiling, deterministic analysis, visualization data, and temporary storage are implemented under `Portfolio.Infrastructure/DataToInsight`. Minimal API routes are defined in the existing `PdfToolkit.Api` source project but mapped only by `Hasif_Portfolio/Program.cs`, not by the standalone PDF Toolkit host. The UI uses a typed same-host HTTP client and a small native-SVG JavaScript module.
+
+Uploads support UTF-8 CSV and `.xlsx`, are subject to configured file/row/column/cell limits, and are retained by a singleton, lock-protected in-memory store. A random workspace GUID must accompany the random dataset GUID on subsequent requests; stored entries expire after 30 minutes by default and are also removed explicitly or when the process exits. No database or new package was introduced. The workspace exports a CSV summary and SVG chart; it does not generate a combined PDF report. See [`docs/learning/data-to-insight.md`](docs/learning/data-to-insight.md) for parsing, profiling, analysis rules, route contracts, flow diagrams, test commands, and limitations.
+
 ## 8. Important Technical Concepts
 
 - **Dependency injection:** The UI host registers services in `Program.cs`. Portfolio components depend on `IProjectService`/`IBlogService`, not concrete content readers. PDF API handlers receive services, options, and cancellation tokens through Minimal API parameter binding. The same API composition extension registers implementations for both API hosts.

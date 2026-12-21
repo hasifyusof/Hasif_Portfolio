@@ -1,0 +1,483 @@
+@page "/data-to-insight"
+@implements IAsyncDisposable
+@inject IDataInsightApiClient ApiClient
+@inject DataInsightOptions Options
+@inject IJSRuntime JS
+@inject ILogger<DataToInsight> Logger
+
+<PageTitle>Data to Insight | Muhammad Hasif bin Yusof</PageTitle>
+
+<div class="data-insight-page">
+    <section class="workspace-intro" aria-labelledby="data-insight-title">
+        <p class="eyebrow">A temporary data workspace</p>
+        <h1 id="data-insight-title">Data to <span>Insight.</span></h1>
+        <p>Bring a CSV or Excel file. Explore its shape, spot useful patterns, and build a chart you can adjust. Your upload stays in memory and expires automatically.</p>
+    </section>
+
+    <section class="upload-panel" aria-labelledby="upload-title">
+        <div>
+            <p class="eyebrow">Start with a dataset</p>
+            <h2 id="upload-title">Upload a CSV or Excel file</h2>
+            <p>Up to @(Options.MaximumFileSizeBytes / (1024 * 1024)) MB · first row is used for column headings · maximum @Options.MaximumRows.ToString("N0") rows</p>
+            @if (_dataset is not null) { <p>Clear the current dataset before uploading another file.</p> }
+        </div>
+        <InputFile class="upload-control" OnChange="UploadAsync" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled="@(_isBusy || _dataset is not null)" />
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(_errorMessage))
+    {
+        <p class="feedback feedback-error" role="alert">@_errorMessage</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(_statusMessage))
+    {
+        <p class="feedback" role="status">@_statusMessage</p>
+    }
+
+    @if (_isBusy)
+    {
+        <p class="feedback" role="status" aria-live="polite">@_busyMessage</p>
+    }
+
+    @if (_dataset is null)
+    {
+        <section class="workspace-card" aria-labelledby="empty-workspace-title">
+            <p class="eyebrow">Your workspace</p>
+            <h2 id="empty-workspace-title">A clearer view of your data starts here.</h2>
+            <p class="empty-message">Upload a spreadsheet or CSV to see a preview, column statistics, deterministic insights, and chart suggestions. Nothing is saved permanently.</p>
+        </section>
+    }
+    else
+    {
+        <section class="workspace-summary" aria-label="Dataset summary">
+            <div>
+                <strong>@_dataset.FileName</strong>
+                <p>@_dataset.TotalRows.ToString("N0") rows · @_dataset.TotalColumns columns · @FormatSize(_dataset.SizeInBytes)</p>
+            </div>
+            <div class="summary-actions">
+                <button class="tool-button" type="button" @onclick="ExportSummaryAsync" disabled="@_isBusy">Export summary</button>
+                <button class="tool-button" type="button" @onclick="ClearDatasetAsync" disabled="@_isBusy">Clear dataset</button>
+            </div>
+        </section>
+
+        <div class="workspace-grid">
+            <section class="workspace-card preview-card" aria-labelledby="preview-title">
+                <div class="card-heading">
+                    <div><p class="eyebrow">First rows</p><h2 id="preview-title">Dataset preview</h2></div>
+                    <span>Showing @_preview?.Rows.Count of @_dataset.TotalRows.ToString("N0")</span>
+                </div>
+                @if (_preview is not null)
+                {
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead><tr>@foreach (var column in _preview.Columns) { <th scope="col">@column.Name</th> }</tr></thead>
+                            <tbody>
+                                @foreach (var row in _preview.Rows)
+                                {
+                                    <tr @key="row">
+                                        @foreach (var value in row) { <td>@(string.IsNullOrEmpty(value) ? "—" : value)</td> }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+
+            <section class="workspace-card profile-card" aria-labelledby="profile-title">
+                <div class="card-heading">
+                    <div><p class="eyebrow">Dataset health</p><h2 id="profile-title">Data profile</h2></div>
+                    @if (_profile is not null) { <span>@_profile.DuplicateRows.ToString("N0") duplicate rows</span> }
+                </div>
+                @if (_profile is not null)
+                {
+                    <div class="table-scroll">
+                        <table class="data-table profile-table">
+                            <thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Missing</th><th scope="col">Unique</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">Std dev</th><th scope="col">Date range / common values</th></tr></thead>
+                            <tbody>
+                                @foreach (var column in _profile.Columns)
+                                {
+                                    <tr @key="column.Index">
+                                        <th scope="row">@column.Name</th>
+                                        <td>@column.DataType</td>
+                                        <td>@column.MissingValues.ToString("N0") (@column.MissingPercentage.ToString("0.##")%)</td>
+                                        <td>@column.UniqueValues.ToString("N0")</td>
+                                        <td>@FormatNumber(column.Minimum)</td>
+                                        <td>@FormatNumber(column.Maximum)</td>
+                                        <td>@FormatNumber(column.Mean)</td>
+                                        <td>@FormatNumber(column.Median)</td>
+                                        <td>@FormatNumber(column.StandardDeviation)</td>
+                                        <td>@FormatDateRange(column)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+
+            <section class="workspace-card insights-card" aria-labelledby="insights-title">
+                <div class="card-heading">
+                    <div><p class="eyebrow">Rule-based analysis</p><h2 id="insights-title">Insights</h2></div>
+                    <span>@_insights.Count findings</span>
+                </div>
+                @if (_insights.Count == 0)
+                {
+                    <p class="empty-message">No notable patterns were found using the current analysis rules. This does not mean the dataset has no useful information.</p>
+                }
+                else
+                {
+                    <ul class="insight-list">
+                        @foreach (var insight in _insights)
+                        {
+                            <li class="insight-item" @key="insight.Id">
+                                <span class="insight-category">@insight.Category</span>
+                                <h3>@insight.Title</h3>
+                                <p>@insight.Description</p>
+                                @if (insight.Columns.Count > 0) { <p class="insight-columns">Columns: @string.Join(", ", insight.Columns)</p> }
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="workspace-card visualization-card" aria-labelledby="visualization-title">
+                <div class="card-heading">
+                    <div><p class="eyebrow">Automatic + manual</p><h2 id="visualization-title">Visualize</h2></div>
+                    <span>@_recommendations.Count suggestions</span>
+                </div>
+                @if (_recommendations.Count > 0)
+                {
+                    <div class="recommendation-list" aria-label="Recommended visualizations">
+                        @foreach (var recommendation in _recommendations)
+                        {
+                            <button class="tool-button recommendation-button @(IsSelected(recommendation) ? "is-selected" : string.Empty)" type="button" @onclick="() => UseRecommendationAsync(recommendation)" disabled="@_isBusy">
+                                @recommendation.Title
+                            </button>
+                        }
+                    </div>
+                }
+                <div class="chart-config">
+                    <label>Chart type
+                        <select @bind="_chartType">
+                            @foreach (var chartType in Enum.GetValues<VisualizationType>()) { <option value="@chartType">@chartType</option> }
+                        </select>
+                    </label>
+                    <label>X-axis / category
+                        <select @bind="_xColumn">
+                            <option value="">Choose a column</option>
+                            @foreach (var column in _dataset.Columns) { <option value="@column.Name">@column.Name</option> }
+                        </select>
+                    </label>
+                    <label>Y-axis / value
+                        <select @bind="_yColumn">
+                            <option value="">Count rows</option>
+                            @foreach (var column in _dataset.Columns) { <option value="@column.Name">@column.Name</option> }
+                        </select>
+                    </label>
+                    <label>Group by (optional)
+                        <select @bind="_groupColumn">
+                            <option value="">No grouping</option>
+                            @foreach (var column in _dataset.Columns) { <option value="@column.Name">@column.Name</option> }
+                        </select>
+                    </label>
+                    <label class="wide-field">Chart title
+                        <input @bind="_chartTitle" maxlength="120" />
+                    </label>
+                </div>
+                <div class="chart-actions">
+                    <button class="tool-button tool-button-primary" type="button" @onclick="GenerateChartAsync" disabled="@_isBusy">Generate chart</button>
+                    @if (_chart is not null) { <button class="tool-button" type="button" @onclick="ExportChartAsync">Download SVG</button> }
+                </div>
+                <div class="chart-container" @ref="_chartElement" aria-live="polite">
+                    @if (_chart is null) { <p class="chart-placeholder">Choose a recommendation or set the chart options, then generate a visualization.</p> }
+                    else if (_chart.Points.Count == 0) { <p class="chart-placeholder">No compatible values were found for this chart. Try different columns or a different chart type.</p> }
+                </div>
+            </section>
+        </div>
+        <p class="expiry-note">This workspace expires at @_dataset.ExpiresAt.ToLocalTime().ToString("g"). Data is kept temporarily in memory only.</p>
+    }
+</div>
+
+@code {
+    private readonly CancellationTokenSource _lifetime = new();
+    private IJSObjectReference? _chartModule;
+    private ElementReference _chartElement;
+    private DatasetSummary? _dataset;
+    private DatasetPreview? _preview;
+    private DatasetProfile? _profile;
+    private IReadOnlyList<DataInsight> _insights = Array.Empty<DataInsight>();
+    private IReadOnlyList<VisualizationConfiguration> _recommendations = Array.Empty<VisualizationConfiguration>();
+    private VisualizationResult? _chart;
+    private VisualizationType _chartType = VisualizationType.Bar;
+    private string _xColumn = string.Empty;
+    private string _yColumn = string.Empty;
+    private string _groupColumn = string.Empty;
+    private string _chartTitle = "Dataset overview";
+    private bool _isBusy;
+    private bool _chartRenderPending;
+    private string _busyMessage = "Working with your dataset…";
+    private string? _errorMessage;
+    private string? _statusMessage;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _chartModule = await JS.InvokeAsync<IJSObjectReference>("import", _lifetime.Token, "./js/dataToInsightCharts.js");
+            }
+            catch (JSException exception)
+            {
+                Logger.LogError(exception, "Unable to load the Data to Insight chart module.");
+                _errorMessage = "The chart renderer could not be loaded. Dataset profiling and insights are still available.";
+                StateHasChanged();
+            }
+        }
+
+        if (_chartRenderPending && _chartModule is not null && _chart is not null)
+        {
+            _chartRenderPending = false;
+            try
+            {
+                if (_chart.Points.Count == 0)
+                {
+                    await _chartModule.InvokeVoidAsync("clearChart", _lifetime.Token, _chartElement);
+                }
+                else
+                {
+                    await _chartModule.InvokeVoidAsync("renderChart", _lifetime.Token, _chartElement, _chart);
+                }
+            }
+            catch (JSException exception)
+            {
+                Logger.LogError(exception, "Unable to render a Data to Insight visualization.");
+                _errorMessage = "The chart could not be rendered. You can still review the profile and insights.";
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task UploadAsync(InputFileChangeEventArgs args)
+    {
+        ClearFeedback();
+        if (args.FileCount != 1)
+        {
+            _errorMessage = "Upload one dataset at a time.";
+            return;
+        }
+
+        var file = args.File;
+        var extension = Path.GetExtension(file.Name);
+        if (!extension.Equals(".csv", StringComparison.OrdinalIgnoreCase)
+            && !extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+        {
+            _errorMessage = "Choose a .csv or .xlsx file.";
+            return;
+        }
+
+        _isBusy = true;
+        _busyMessage = "Uploading and profiling your dataset…";
+        try
+        {
+            _dataset = await ApiClient.UploadAsync(file, _lifetime.Token);
+            await LoadWorkspaceAsync();
+            _statusMessage = "Dataset ready. Review the profile and suggested charts below.";
+        }
+        catch (DataInsightApiException exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to reach the Data to Insight API while uploading a dataset.");
+            _errorMessage = "The Data to Insight service is currently unavailable. Try again shortly.";
+        }
+        catch (IOException exception)
+        {
+            Logger.LogInformation(exception, "A dataset upload could not be read from the browser.");
+            _errorMessage = "The selected file could not be read. Choose it again and retry.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task LoadWorkspaceAsync()
+    {
+        if (_dataset is null) { return; }
+        var workspaceId = _dataset.WorkspaceId;
+        var datasetId = _dataset.Id;
+        var previewTask = ApiClient.GetPreviewAsync(workspaceId, datasetId, _lifetime.Token);
+        var profileTask = ApiClient.GetProfileAsync(workspaceId, datasetId, _lifetime.Token);
+        var analysisTask = ApiClient.AnalyzeAsync(workspaceId, datasetId, _lifetime.Token);
+        var recommendationTask = ApiClient.GetRecommendationsAsync(workspaceId, datasetId, _lifetime.Token);
+        await Task.WhenAll(previewTask, profileTask, analysisTask, recommendationTask);
+        _preview = await previewTask;
+        _profile = await profileTask;
+        _insights = await analysisTask;
+        _recommendations = await recommendationTask;
+        if (_recommendations.Count > 0)
+        {
+            await UseRecommendationAsync(_recommendations[0]);
+        }
+    }
+
+    private async Task UseRecommendationAsync(VisualizationConfiguration recommendation)
+    {
+        _chartType = recommendation.Type;
+        _xColumn = recommendation.XColumn ?? string.Empty;
+        _yColumn = recommendation.YColumn ?? string.Empty;
+        _groupColumn = recommendation.GroupColumn ?? string.Empty;
+        _chartTitle = recommendation.Title;
+        await GenerateChartAsync();
+    }
+
+    private async Task GenerateChartAsync()
+    {
+        if (_dataset is null) { return; }
+        ClearFeedback();
+        _isBusy = true;
+        _busyMessage = "Preparing your visualization…";
+        try
+        {
+            var configuration = new VisualizationConfiguration(
+                _chartType,
+                string.IsNullOrWhiteSpace(_xColumn) ? null : _xColumn,
+                string.IsNullOrWhiteSpace(_yColumn) ? null : _yColumn,
+                string.IsNullOrWhiteSpace(_groupColumn) ? null : _groupColumn,
+                _chartTitle);
+            _chart = await ApiClient.GenerateVisualizationAsync(_dataset.WorkspaceId, _dataset.Id, configuration, _lifetime.Token);
+            _chartRenderPending = true;
+        }
+        catch (DataInsightApiException exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to reach the Data to Insight API while generating a chart.");
+            _errorMessage = "The Data to Insight service is currently unavailable. Try again shortly.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task ExportSummaryAsync()
+    {
+        if (_dataset is null || _chartModule is null) { return; }
+        try
+        {
+            var csv = await ApiClient.ExportAsync(_dataset.WorkspaceId, _dataset.Id, _lifetime.Token);
+            await _chartModule.InvokeVoidAsync("downloadFile", _lifetime.Token, "data-insight-summary.csv", csv, "text/csv;charset=utf-8");
+        }
+        catch (DataInsightApiException exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to reach the Data to Insight API while exporting a summary.");
+            _errorMessage = "The summary could not be downloaded. Try again shortly.";
+        }
+        catch (JSException exception)
+        {
+            Logger.LogError(exception, "Unable to download the Data to Insight summary.");
+            _errorMessage = "The summary could not be downloaded.";
+        }
+    }
+
+    private async Task ExportChartAsync()
+    {
+        if (_chartModule is null || _chart is null) { return; }
+        try
+        {
+            await _chartModule.InvokeVoidAsync("downloadChart", _lifetime.Token, _chartElement, _chart.Configuration.Title);
+        }
+        catch (JSException exception)
+        {
+            Logger.LogError(exception, "Unable to export a Data to Insight chart.");
+            _errorMessage = "The chart could not be downloaded.";
+        }
+    }
+
+    private async Task ClearDatasetAsync()
+    {
+        if (_dataset is null) { return; }
+        _isBusy = true;
+        try
+        {
+            await ApiClient.DeleteAsync(_dataset.WorkspaceId, _dataset.Id, _lifetime.Token);
+            ResetWorkspace();
+            _statusMessage = "Dataset deleted from the temporary workspace.";
+        }
+        catch (DataInsightApiException exception)
+        {
+            _errorMessage = exception.Message;
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Unable to reach the Data to Insight API while deleting a dataset.");
+            _errorMessage = "The dataset could not be deleted. Try again shortly.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private void ResetWorkspace()
+    {
+        _dataset = null;
+        _preview = null;
+        _profile = null;
+        _insights = Array.Empty<DataInsight>();
+        _recommendations = Array.Empty<VisualizationConfiguration>();
+        _chart = null;
+        _chartRenderPending = false;
+        _xColumn = string.Empty;
+        _yColumn = string.Empty;
+        _groupColumn = string.Empty;
+    }
+
+    private bool IsSelected(VisualizationConfiguration recommendation) => _chartType == recommendation.Type
+        && _xColumn == (recommendation.XColumn ?? string.Empty)
+        && _yColumn == (recommendation.YColumn ?? string.Empty);
+
+    private static string FormatNumber(double? value) => value?.ToString("G6", System.Globalization.CultureInfo.InvariantCulture) ?? "—";
+
+    private static string FormatDateRange(ColumnProfile column) => column.EarliestDate is not null
+        ? $"{column.EarliestDate.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)} – {column.LatestDate!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)}"
+        : column.Frequencies.Count == 0 ? "—" : string.Join(", ", column.Frequencies.Take(3).Select(item => $"{item.Value} ({item.Count})"));
+
+    private static string FormatSize(long sizeInBytes) => sizeInBytes < 1024 * 1024
+        ? $"{sizeInBytes / 1024d:0.#} KB"
+        : $"{sizeInBytes / (1024d * 1024):0.##} MB";
+
+    private void ClearFeedback()
+    {
+        _errorMessage = null;
+        _statusMessage = null;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _lifetime.Cancel();
+        if (_chartModule is not null)
+        {
+            try
+            {
+                await _chartModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException exception)
+            {
+                Logger.LogDebug(exception, "The chart module disconnected during workspace disposal.");
+            }
+        }
+
+        _lifetime.Dispose();
+    }
+}

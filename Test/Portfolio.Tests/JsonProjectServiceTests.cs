@@ -13,7 +13,7 @@ public sealed class JsonProjectServiceTests
     {
         var projects = await _service.GetAllAsync();
 
-        Assert.AreEqual(3, projects.Count);
+        Assert.AreEqual(4, projects.Count);
         Assert.AreEqual("personalized-job-assistant", projects[0].Id);
         Assert.AreEqual("Personalized Job Assistant", projects[0].Name);
         Assert.AreEqual("Completed", projects[0].Status);
@@ -22,6 +22,10 @@ public sealed class JsonProjectServiceTests
         var pdfToolkit = projects.Single(project => project.Id == "pdf-toolkit");
         Assert.AreEqual("/pdf-toolkit", pdfToolkit.ProjectUrl);
         Assert.IsTrue(pdfToolkit.Technologies.Contains("PDF.js"));
+
+        var dataToInsight = projects.Single(project => project.Id == "data-to-insight");
+        Assert.AreEqual("/data-to-insight", dataToInsight.ProjectUrl);
+        Assert.AreEqual("In Development", dataToInsight.Status);
     }
 
     [TestMethod]
